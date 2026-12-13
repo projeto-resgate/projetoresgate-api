@@ -2,7 +2,6 @@ package com.projetoresgate.projetoresgate_api.core.academic.learner.domain;
 
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.LearnerStatus;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.LearnerStatusEventType;
-import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.ScholarshipCondition;
 import com.projetoresgate.projetoresgate_api.core.identity.naturalperson.domain.NaturalPersonRoleHolder;
 import com.projetoresgate.projetoresgate_api.core.identity.naturalperson.domain.enums.NaturalPersonRoleType;
 import com.projetoresgate.projetoresgate_api.infrastructure.exception.InternalException;
@@ -42,8 +41,8 @@ public class Learner extends AuditableEntity implements NaturalPersonRoleHolder 
 
     private boolean interestArts;
 
-    @Enumerated(EnumType.STRING)
-    private ScholarshipCondition scholarshipCondition;
+    @Column(name = "scholarship_percentage")
+    private Integer scholarshipPercentage;
 
     @Column(name = "academic_year")
     private Integer academicYear;
@@ -67,14 +66,14 @@ public class Learner extends AuditableEntity implements NaturalPersonRoleHolder 
     }
 
     private Learner(UUID id, UUID naturalPersonId, UUID institutionId, UUID schoolGradeId, boolean interestArts,
-                    ScholarshipCondition scholarshipCondition, Integer academicYear, String motherName,
+                    Integer scholarshipPercentage, Integer academicYear, String motherName,
                     String schoolEnrollment) {
         this.id = id;
         this.naturalPersonId = naturalPersonId;
         this.institutionId = institutionId;
         this.schoolGradeId = schoolGradeId;
         this.interestArts = interestArts;
-        this.scholarshipCondition = scholarshipCondition;
+        this.scholarshipPercentage = scholarshipPercentage;
         this.academicYear = academicYear;
         this.motherName = motherName;
         this.schoolEnrollment = schoolEnrollment;
@@ -83,10 +82,10 @@ public class Learner extends AuditableEntity implements NaturalPersonRoleHolder 
     }
 
     public static Learner create(UUID naturalPersonId, UUID institutionId, UUID schoolGradeId, boolean interestArts,
-                                 ScholarshipCondition scholarshipCondition, Integer academicYear,
+                                 Integer scholarshipPercentage, Integer academicYear,
                                  String motherName, String schoolEnrollment) {
         return new Learner(UUID.randomUUID(), naturalPersonId, institutionId, schoolGradeId, interestArts,
-                scholarshipCondition, academicYear, motherName, schoolEnrollment);
+                scholarshipPercentage, academicYear, motherName, schoolEnrollment);
     }
 
     public void validate() {
@@ -101,6 +100,10 @@ public class Learner extends AuditableEntity implements NaturalPersonRoleHolder 
         }
         if (StringUtils.hasText(this.schoolEnrollment) && this.schoolEnrollment.length() > ENROLLMENT_MAX_LENGTH) {
             throw new InternalException("A matrícula escolar não pode exceder 255 caracteres.");
+        }
+        if (nonNull(this.scholarshipPercentage)
+                && (this.scholarshipPercentage < 0 || this.scholarshipPercentage > 100)) {
+            throw new InternalException("O percentual da bolsa deve estar entre 0 e 100.");
         }
         validateAcademicYear();
         validateResponsibleList(responsibleList);
@@ -237,8 +240,8 @@ public class Learner extends AuditableEntity implements NaturalPersonRoleHolder 
             return this;
         }
 
-        public Updater scholarshipCondition(ScholarshipCondition scholarshipCondition) {
-            Learner.this.scholarshipCondition = scholarshipCondition;
+        public Updater scholarshipPercentage(Integer scholarshipPercentage) {
+            Learner.this.scholarshipPercentage = scholarshipPercentage;
             return this;
         }
 
@@ -288,8 +291,8 @@ public class Learner extends AuditableEntity implements NaturalPersonRoleHolder 
         return interestArts;
     }
 
-    public ScholarshipCondition getScholarshipCondition() {
-        return scholarshipCondition;
+    public Integer getScholarshipPercentage() {
+        return scholarshipPercentage;
     }
 
     public Integer getAcademicYear() {

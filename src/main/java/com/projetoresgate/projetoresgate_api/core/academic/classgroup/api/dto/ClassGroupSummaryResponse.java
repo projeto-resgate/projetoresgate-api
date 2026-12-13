@@ -11,6 +11,7 @@ public record ClassGroupSummaryResponse(
         String programName,
         UUID institutionId,
         String institutionName,
+        Integer academicYear,
         boolean active
 ) {
     public static ClassGroupSummaryResponse fromRow(ClassGroupRow row) {
@@ -21,6 +22,7 @@ public record ClassGroupSummaryResponse(
                 row.getProgramName(),
                 row.getInstitutionId(),
                 row.getInstitutionName(),
+                row.getAcademicYear(),
                 row.getActive()
         );
     }

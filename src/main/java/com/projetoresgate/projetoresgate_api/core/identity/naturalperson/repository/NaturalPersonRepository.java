@@ -41,6 +41,8 @@ public interface NaturalPersonRepository extends JpaRepository<NaturalPerson, UU
         long getCollaborators();
 
         long getFamilyGroups();
+
+        long getRepresentedLegalPersons();
     }
 
     @Query(value = """
@@ -53,7 +55,9 @@ public interface NaturalPersonRepository extends JpaRepository<NaturalPerson, UU
                     where natural_person_id = :id and deleted_at is null) as "collaborators",
                    (select count(*) from family_group_natural_person fgnp
                     join family_group fg on fg.id = fgnp.family_group_id and fg.deleted_at is null
-                    where fgnp.natural_person_id = :id) as "familyGroups"
+                    where fgnp.natural_person_id = :id) as "familyGroups",
+                   (select count(*) from legal_person
+                    where representative_natural_person_id = :id and deleted_at is null) as "representedLegalPersons"
             """, nativeQuery = true)
     NaturalPersonDependencies countDependencies(@Param("id") UUID id);
 }

@@ -30,13 +30,14 @@ vale o Swagger.
 
 | Método | Rota                     | Descrição                                             |
 |--------|--------------------------|-------------------------------------------------------|
-| POST   | `/user` 🔓               | Cria usuário (⚠️ público, nasce ADMIN)                |
+| POST   | `/user`                  | Cria usuário (nasce ADMIN). Exige login, a menos que `API_USER_REGISTRATION_PUBLIC=true` (ligado só no perfil `dev`) |
 | POST   | `/user/login` 🔓         | Login; devolve access token e seta cookie de refresh  |
 | POST   | `/user/refresh` 🔓       | Renova a sessão (usa o cookie)                        |
 | POST   | `/user/forgot-password` 🔓 | Envia e-mail de recuperação                         |
 | POST   | `/user/reset-password` 🔓  | Define nova senha com o token                       |
 | POST   | `/user/logout`           | Encerra esta sessão                                   |
 | POST   | `/user/logout-all`       | Encerra todas as sessões                              |
+| GET    | `/user/me`               | Dados do usuário logado (tela "Meus dados" do front) |
 | GET    | `/user/{id}`             | Busca usuário                                         |
 | PUT    | `/user`                  | Edita **o próprio** usuário (nome obrigatório, apelido; senha opcional) |
 | DELETE | `/user`                  | Exclui **o próprio** usuário                          |
@@ -138,7 +139,7 @@ Fluxos: [`fluxo-educandos.md`](fluxo-educandos.md).
 | POST   | `/class-group`                              | Cria                                        |
 | PUT    | `/class-group/{id}`                         | Edita (substitui; mesmo corpo do POST)      |
 | DELETE | `/class-group/{id}`                         | Exclui com horários e séries; 409 se houver educandos ou educadores vinculados |
-| GET    | `/class-group`                              | Lista resumida; `active` = hoje entre o início e o término (também no filtro `?active=`) |
+| GET    | `/class-group`                              | Lista resumida; `active` = hoje entre o início e o término (também no filtro `?active=`); traz `academicYear` e filtra por `?academicYear=` |
 | GET    | `/class-group/{id}`                         | Detalhe                                     |
 | POST   | `/class-group/{classGroupId}/schedule`      | Cria horário                                |
 | PUT    | `/class-group/{classGroupId}/schedule/{id}` | Edita horário                               |
@@ -147,6 +148,8 @@ Fluxos: [`fluxo-educandos.md`](fluxo-educandos.md).
 | POST   | `/class-group/{classGroupId}/learner`       | Vincula educando; **409** se ele estiver com situação de desistência (RN-TUR-13) |
 | GET    | `/class-group/{classGroupId}/learner`       | Lista educandos da turma, com `learnerName`, `learnerCpf` e `learnerRg` (RG e CPF opcionais: `null` se a pessoa não tiver) |
 | DELETE | `/class-group/{classGroupId}/learner/{id}`  | Remove vínculo (`id` = id do **vínculo**)   |
+| POST   | `/class-group/{classGroupId}/learner/{id}/dropout` | Desistência **só nesta turma** `{reason, eventDate?}`: desativa o vínculo e guarda motivo e data (RN-TUR-16) |
+| POST   | `/class-group/{classGroupId}/learner/{id}/reactivate` | Reativa o vínculo `{note?}`; se o educando estava desistente no geral, reativa o cadastro também (RN-TUR-17) |
 | POST   | `/class-group/{classGroupId}/collaborator`  | Vincula educador                            |
 | PUT    | `/class-group/{classGroupId}/collaborator/{id}` | Edita categoria/ativo                   |
 | GET    | `/class-group/{classGroupId}/collaborator`  | Lista educadores, com `collaboratorName`, `collaboratorCpf` e `collaboratorRg` (RG e CPF opcionais: `null` se a pessoa não tiver) |

@@ -97,4 +97,31 @@ class ClassGroupTest {
 
         assertFalse(classGroup.isActiveOn(LocalDateTime.of(2025, 2, 20, 10, 0)));
     }
+
+    @Test
+    @DisplayName("Ano letivo: informado na criação, ou o ano da data de início pelo atalho; editável")
+    void academicYear_ShouldBeKeptAndUpdated() {
+        ClassGroup informed = ClassGroup.create(UUID.randomUUID(), UUID.randomUUID(), 20,
+                LocalDateTime.of(2026, 11, 3, 8, 0), 6, 2027, null, "Programa A", List.of());
+        ClassGroup shortcut = ClassGroup.create(UUID.randomUUID(), UUID.randomUUID(), 20,
+                LocalDateTime.of(2025, 2, 3, 8, 0), 6, null, "Programa A", List.of());
+
+        informed.update().academicYear(2028).apply();
+
+        assertEquals(2028, informed.getAcademicYear());
+        assertEquals(2025, shortcut.getAcademicYear());
+    }
+
+    @Test
+    @DisplayName("Ano letivo é obrigatório e deve estar entre 1900 e 2100")
+    void academicYear_ShouldBeValidated() {
+        LocalDateTime start = LocalDateTime.of(2026, 2, 3, 8, 0);
+
+        assertThrows(InternalException.class, () -> ClassGroup.create(UUID.randomUUID(), UUID.randomUUID(), 20,
+                start, 6, (Integer) null, null, "Programa A", List.of()));
+        assertThrows(InternalException.class, () -> ClassGroup.create(UUID.randomUUID(), UUID.randomUUID(), 20,
+                start, 6, 1899, null, "Programa A", List.of()));
+        assertThrows(InternalException.class, () -> ClassGroup.create(UUID.randomUUID(), UUID.randomUUID(), 20,
+                start, 6, 2101, null, "Programa A", List.of()));
+    }
 }

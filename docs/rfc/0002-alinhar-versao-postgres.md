@@ -18,7 +18,7 @@ O teste de integração valida contra a 16, o dev trabalha contra a 15, e a prod
 for. Isso significa que **a suíte verde não garante que a aplicação funcione no banco de
 desenvolvimento**, e vice-versa.
 
-Não é teórico. A diferença entre 15 e 16 já apareceu de forma concreta: a migration `V011` usa
+Não é teórico. A diferença entre 15 e 16 já apareceu de forma concreta: a antiga migration `V011` (hoje consolidada na `V002`) usava
 `COALESCE` e houve um erro `COALESCE types text and integer cannot be matched` ao aplicar schema
 com migration obsoleta, justamente na fronteira de versão e dialeto.
 

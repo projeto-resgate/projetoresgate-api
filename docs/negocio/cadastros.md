@@ -79,9 +79,9 @@ Pré-requisito: o aluno **precisa estar cadastrado como pessoa física** e **per
 | **Escola** (colégio) e **série**           | Escola é uma empresa/instituição cadastrada                         |
 | **Matrícula na escola**                    |                                                                     |
 | **Ano letivo**                             |                                                                     |
-| **Condição de bolsa**                      | Diferenciar **bolsista de APE** ❓ (a confirmar com a ONG)                    |
+| **Bolsa (%)**                              | Percentual de 0 a 100, opcional. Diferenciar **bolsista de APE** ❓ (a confirmar com a ONG) |
 | Interesse em artes                         | Marcação simples                                                    |
-| **Nome da mãe e do pai**                   | Pedidos **independente** de serem responsáveis ou não               |
+| ~~Nome da mãe e do pai~~                   | Retirado da tela a pedido da ONG (27/11/2026)                       |
 | **Responsáveis**                           | Ver abaixo                                                          |
 | **Situação:** ativo ou não                 | Se não: **motivo do desligamento**                                  |
 | **Documentos** e termos assinados          | Upload de arquivos (ver abaixo)                                     |
@@ -177,7 +177,8 @@ O **nome da turma é montado automaticamente**: `Programa - séries - dias`, por
 ## Empresas e escolas
 
 Cadastro de pessoa jurídica para **escolas, empresas parceiras, editoras e fornecedores**: CNPJ, razão social,
-nome de exibição, situação cadastral, **endereço** e **representante** (nome e contatos).
+nome de exibição, situação cadastral, **endereço** e **representante**. Os dados da empresa podem ser buscados pelo
+**cartão CNPJ**; o representante pode ser uma **pessoa física já cadastrada** ou só nome e contatos.
 
 ## Programas e séries
 

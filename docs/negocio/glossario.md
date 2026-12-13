@@ -33,7 +33,7 @@ dois estão indicados.
 | **Livros**                    | Material retirado pelo aluno **na unidade**                                                          | ⬜ |
 | **Apostilas**                 | Material entregue **na escola** do aluno                                                             | ⬜ |
 | **Editoras parceiras**        | Fornecem os materiais que faltam no estoque                                                          | Empresa/fornecedor |
-| **Bolsista (APE)**            | Condição de bolsa do aluno; a sigla **APE** precisa ser confirmada                                   | Condição de bolsa ❓ |
+| **Bolsista (APE)**            | Aluno com bolsa; a sigla **APE** precisa ser confirmada                                              | Percentual de bolsa ❓ |
 | **Lista de presença**         | Folha assinada pelos alunos em cada aula                                                             | ⬜ |
 | **Feedback**                  | Formulário de avaliação enviado aos pais ao fim do semestre                                          | ⬜ |
 | **Desistência / Desligamento**| Aluno que sai do projeto, **com motivo**                                                             | Desistência |

@@ -20,17 +20,24 @@ perfis: ele só confere que as entidades Java batem com o banco e falha se não 
 Nome no formato `V<NNN>__<descricao>.sql`, com três dígitos e dois underscores.
 
 ```
-V001__Initial_setup.sql
-V011__Create_family_groups_tables.sql
-V012__add_phone_to_natural_person.sql
+V001__Create_security_tables.sql
+V002__Create_identity_tables.sql
+V004__add_phone_to_natural_person.sql
 ```
 
 O Flyway aplica em ordem numérica, uma vez, e guarda o que já rodou em `flyway_schema_history`.
-Existem 11 migrations, `V001` a `V011`.
+Existem 3 migrations, uma por área: `V001` (usuários e tokens), `V002` (pessoas, endereço e grupo
+familiar) e `V003` (gestão acadêmica). A próxima é a `V004`.
+
+Em novembro de 2026, **antes do primeiro deploy em produção**, as 27 migrations escritas durante o
+desenvolvimento foram consolidadas nessas 3, com o schema final de cada tabela. O schema gerado é
+idêntico ao das 27 (conferido coluna a coluna, constraint a constraint e índice a índice). Quem tinha
+um banco local criado com as antigas precisa recriá-lo (`docker compose down -v`).
 
 ## Regra que não tem exceção
 
-**Nunca edite uma migration que já foi commitada.** Se o SQL está errado, crie `V012` corrigindo.
+**Nunca edite uma migration que já foi commitada.** Se o SQL está errado, crie `V004` corrigindo.
+A consolidação acima foi a única exceção, possível só porque nenhum banco de produção existia.
 Editar uma migration já aplicada não muda o banco de quem já rodou, e quebra o histórico sem
 avisar. O histórico de um banco é append-only.
 
@@ -43,7 +50,7 @@ recriado a cada execução, então basta apagar e deixar o Flyway rodar de novo.
   `@Table(name = "family_group")` explícito.
 - **Tabela de junção:** `family_group_natural_person`.
 - **Chave estrangeira:** `REFERENCES <tabela>(id)` declarada inline na coluna, sem constraint
-  nomeada. Veja `V011__Create_family_groups_tables.sql`.
+  nomeada. Veja `V002__Create_identity_tables.sql`.
 - **Índice:** `idx_<tabela>_<coluna>`.
 
 Índice de busca textual usa a extensão `pg_trgm`:

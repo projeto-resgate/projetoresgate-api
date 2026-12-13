@@ -20,6 +20,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -33,6 +34,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -193,6 +195,30 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.email").value("john@test.com"))
                 .andExpect(jsonPath("$.name").value("John Doe"))
                 .andExpect(jsonPath("$.nickname").value("johny"));
+    }
+
+    @Test
+    @WithMockCustomUser(username = "maria@test.com", name = "Maria")
+    @DisplayName("GET /user/me - Deve buscar os dados do próprio usuário logado")
+    void me_shouldReturnAuthenticatedUser() throws Exception {
+        User user = User.create("maria@test.com", "encoded-password", "Maria Souza", "Mari");
+        when(findUserByIdUseCase.handle(any(FindUserByIdQuery.class))).thenReturn(user);
+
+        mockMvc.perform(get("/user/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("maria@test.com"))
+                .andExpect(jsonPath("$.name").value("Maria Souza"))
+                .andExpect(jsonPath("$.nickname").value("Mari"));
+
+        ArgumentCaptor<FindUserByIdQuery> captor = ArgumentCaptor.forClass(FindUserByIdQuery.class);
+        verify(findUserByIdUseCase).handle(captor.capture());
+        assertNotNull(captor.getValue().id());
+    }
+
+    @Test
+    @DisplayName("GET /user/me - Deve retornar 401 sem login")
+    void me_shouldReturn401WithoutAuth() throws Exception {
+        mockMvc.perform(get("/user/me")).andExpect(status().isUnauthorized());
     }
 
     @Test

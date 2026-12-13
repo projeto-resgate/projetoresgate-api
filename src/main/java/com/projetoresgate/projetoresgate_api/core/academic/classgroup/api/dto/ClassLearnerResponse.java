@@ -4,6 +4,7 @@ import com.projetoresgate.projetoresgate_api.core.academic.classgroup.domain.Cla
 import com.projetoresgate.projetoresgate_api.core.academic.classgroup.repository.ClassLearnerRow;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.LearnerStatus;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -18,7 +19,9 @@ public record ClassLearnerResponse(
         String learnerRg,
         LearnerStatus learnerStatus,
         boolean active,
-        LocalDateTime dateCreated
+        LocalDateTime dateCreated,
+        String dropoutReason,
+        LocalDate dropoutDate
 ) {
     public static ClassLearnerResponse fromEntity(ClassLearner entity, String learnerName, String learnerCpf,
                                                   String learnerRg, LearnerStatus learnerStatus) {
@@ -31,7 +34,9 @@ public record ClassLearnerResponse(
                 learnerRg,
                 learnerStatus,
                 entity.isActive(),
-                entity.getDateCreated()
+                entity.getDateCreated(),
+                entity.getDropoutReason(),
+                entity.getDropoutDate()
         );
     }
 
@@ -45,7 +50,9 @@ public record ClassLearnerResponse(
                 row.getLearnerRg(),
                 isNull(row.getLearnerStatus()) ? null : LearnerStatus.valueOf(row.getLearnerStatus()),
                 row.getActive(),
-                row.getDateCreated()
+                row.getDateCreated(),
+                row.getDropoutReason(),
+                row.getDropoutDate()
         );
     }
 }

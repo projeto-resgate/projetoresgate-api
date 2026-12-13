@@ -57,6 +57,7 @@ public class CreateClassGroupService implements CreateClassGroupUseCase {
                 command.studentProjections(),
                 command.startDate(),
                 command.durationInMonths(),
+                command.academicYear(),
                 command.note(),
                 program.getName(),
                 schoolGrades

@@ -1,7 +1,7 @@
 # Situação do sistema
 
 Comparação entre **o que a ONG pediu** e **o que o sistema já faz**.
-Atualizado em **14/11/2026**. Use este documento para priorizar.
+Atualizado em **27/11/2026**. Use este documento para priorizar.
 
 Legenda: ✅ pronto · 🟡 parcial · ⬜ não começou · ❓ depende de decisão
 (ver [legenda](README.md#legenda-de-status)).
@@ -10,12 +10,12 @@ Legenda: ✅ pronto · 🟡 parcial · ⬜ não começou · ❓ depende de decis
 
 ```mermaid
 pie showData title Funcionalidades pedidas pela ONG
-    "Prontas" : 14
+    "Prontas" : 19
     "Parciais" : 1
     "Não começadas" : 26
 ```
 
-> Contagem das 41 linhas das tabelas abaixo. **O núcleo de cadastros está pronto** (pessoas, famílias, alunos,
+> Contagem das 46 linhas das tabelas abaixo. **O núcleo de cadastros está pronto** (pessoas, famílias, alunos,
 > formações, voluntários); **o que falta é o que gera valor operacional**: presença, materiais, cálculos de
 > benefício, perfis de acesso e indicadores.
 
@@ -25,16 +25,19 @@ pie showData title Funcionalidades pedidas pela ONG
 |------------------------------------------------------------------------|--------|------------------------------------------------------------------------------------|
 | Cadastro e listagem de **pessoas físicas**                             | ✅      |                                                                                    |
 | Cadastro e listagem de **empresas/escolas**                            | ✅      | Com endereço e representante                                                       |
+| **Consulta do CNPJ** ao cadastrar empresa                              | ✅      | Preenche os dados do cartão CNPJ                                                   |
+| **Representante** da empresa como pessoa física cadastrada             | ✅      | Ou só nome e contatos, como antes                                                  |
 | Cadastro e listagem de **grupos familiares**                           | ✅      | Com renda, despesas, moradores                                                     |
 | Vincular pessoas à família (nova ou existente)                         | ✅      | Busca da pessoa por CPF, RG, nome ou apelido                                       |
-| Cadastro de **aluno** com responsáveis, escola, série, bolsa           | ✅      |                                                                                    |
+| Cadastro de **aluno** com responsáveis, escola, série, bolsa           | ✅      | Bolsa em percentual; responsáveis opcionais                                        |
 | Cadastrar responsável **dentro** do cadastro do aluno                  | ✅      |                                                                                    |
 | Cadastro de aluno em **etapas (steps)**                                | ✅      |                                                                                    |
 | **Desistência e retorno** do aluno, com motivo e data                  | ✅      | Histórico consultável; ao voltar dá para indicar a turma                           |
+| **Desistência em uma turma só**, pela tela da turma                    | ✅      | O aluno continua ativo no cadastro e nas outras turmas                             |
 | Situação do aluno na lista: **cursando**, **sem turma** ou **desistente** | ✅   | Calculada pelas turmas em andamento hoje                                           |
 | **Local de trabalho** da pessoa (empresa já cadastrada)                | ✅      |                                                                                    |
 | **Pais/responsáveis como alunos**                                      | ✅      |                                                                                    |
-| Cadastro de **formações (turmas)** com dias, horários e séries         | ✅      | Nome da turma é automático                                                         |
+| Cadastro de **formações (turmas)** com dias, horários e séries         | ✅      | Nome da turma é automático; **ano letivo** com filtro na lista                     |
 | **Matricular alunos** em formações                                     | ✅      | Vários alunos por turma; um aluno em várias turmas                                 |
 | **Voluntários** na formação, com função                                | ✅      | Funções vêm do programa                                                            |
 | Cadastro de **programas** e **séries**                                 | ✅      |                                                                                    |

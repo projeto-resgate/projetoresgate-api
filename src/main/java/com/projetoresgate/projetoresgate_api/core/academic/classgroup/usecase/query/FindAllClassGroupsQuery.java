@@ -9,6 +9,7 @@ public record FindAllClassGroupsQuery(
         UUID programId,
         UUID institutionId,
         Boolean active,
+        Integer academicYear,
         Pageable pageable
 ) {
 }

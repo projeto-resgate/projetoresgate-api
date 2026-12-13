@@ -16,7 +16,6 @@ import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.LearnerParticipationStatus;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.LearnerStatus;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.ResponsibleType;
-import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.ScholarshipCondition;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.usecase.*;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.usecase.command.CreateLearnerCommand;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.usecase.command.DropoutLearnerCommand;
@@ -123,7 +122,7 @@ class LearnerControllerTest {
                 INSTITUTION_ID,
                 SCHOOL_GRADE_ID,
                 true,
-                ScholarshipCondition.PARTIAL,
+                50,
                 2026,
                 "Maria da Silva",
                 "MAT-2026-0001",
@@ -133,7 +132,7 @@ class LearnerControllerTest {
 
     private static UpdateLearnerCommand givenUpdateCommand(List<ResponsibleCommand> responsibleList) {
         return new UpdateLearnerCommand(null, NATURAL_PERSON_ID, FAMILY_GROUP_ID, INSTITUTION_ID,
-                SCHOOL_GRADE_ID, true, ScholarshipCondition.PARTIAL, 2026, "Maria da Silva",
+                SCHOOL_GRADE_ID, true, 50, 2026, "Maria da Silva",
                 "MAT-2026-0001", responsibleList);
     }
 
@@ -144,7 +143,7 @@ class LearnerControllerTest {
                 INSTITUTION_ID,
                 SCHOOL_GRADE_ID,
                 true,
-                ScholarshipCondition.PARTIAL,
+                50,
                 2026,
                 "Maria da Silva",
                 "MAT-2026-0001",
@@ -171,7 +170,7 @@ class LearnerControllerTest {
                 .andExpect(jsonPath("$.institutionId").value(INSTITUTION_ID.toString()))
                 .andExpect(jsonPath("$.schoolGradeId").value(SCHOOL_GRADE_ID.toString()))
                 .andExpect(jsonPath("$.academicYear").value(2026))
-                .andExpect(jsonPath("$.scholarshipCondition").value("PARTIAL"))
+                .andExpect(jsonPath("$.scholarshipPercentage").value(50))
                 .andExpect(jsonPath("$.interestArts").value(true))
                 .andExpect(jsonPath("$.schoolEnrollment").value("MAT-2026-0001"));
     }
@@ -667,7 +666,7 @@ class LearnerControllerTest {
     @DisplayName("POST /learner/{id}/dropout - Deve retornar 200 com o educando desistente")
     void dropOut_ShouldReturn200() throws Exception {
         LearnerResponse dropped = new LearnerResponse(LEARNER_ID, NATURAL_PERSON_ID, INSTITUTION_ID,
-                SCHOOL_GRADE_ID, true, ScholarshipCondition.PARTIAL, 2026, "Maria da Silva", "MAT-2026-0001",
+                SCHOOL_GRADE_ID, true, 50, 2026, "Maria da Silva", "MAT-2026-0001",
                 LearnerStatus.DROPPED_OUT, List.of(), null);
 
         when(dropoutUseCase.handle(any(DropoutLearnerCommand.class)))
@@ -1028,5 +1027,20 @@ class LearnerControllerTest {
                 .andExpect(jsonPath("$.errors[0].field").value("eventDate"));
 
         verify(dropoutUseCase, never()).handle(any());
+    }
+
+    @Test
+    @WithMockCustomUser
+    @DisplayName("POST /learner - Deve retornar 400 com percentual de bolsa fora de 0 a 100")
+    void create_ShouldReturn400WhenScholarshipPercentageIsOutOfRange() throws Exception {
+        String body = """
+                {"naturalPersonId": "%s", "familyGroupId": "%s", "scholarshipPercentage": 101}
+                """.formatted(NATURAL_PERSON_ID, FAMILY_GROUP_ID);
+
+        mockMvc.perform(post("/learner").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(containsString("O percentual da bolsa deve estar entre 0 e 100")));
+
+        verify(createUseCase, never()).handle(any());
     }
 }

@@ -91,12 +91,13 @@ public class ClassGroupController {
             @Parameter(description = "Id do programa") @RequestParam(required = false) UUID programId,
             @Parameter(description = "Id da instituição") @RequestParam(required = false) UUID institutionId,
             @Parameter(description = "Ativa (hoje entre o início e o término)") @RequestParam(required = false) Boolean active,
+            @Parameter(description = "Ano letivo") @RequestParam(required = false) Integer academicYear,
             @Parameter(description = "Número da página") @RequestParam(defaultValue = "0") int page,
             @Parameter(description = "Tamanho da página") @RequestParam(defaultValue = "10") int size
     ) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("title").ascending());
         FindAllClassGroupsQuery query = new FindAllClassGroupsQuery(
-                searchTerm, programId, institutionId, active, pageable);
+                searchTerm, programId, institutionId, active, academicYear, pageable);
         return ResponseEntity.ok(findAllUseCase.handle(query));
     }
 

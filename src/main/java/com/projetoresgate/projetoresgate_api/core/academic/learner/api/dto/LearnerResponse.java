@@ -2,7 +2,6 @@ package com.projetoresgate.projetoresgate_api.core.academic.learner.api.dto;
 
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.Learner;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.LearnerStatus;
-import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.ScholarshipCondition;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,7 +14,7 @@ public record LearnerResponse(
         UUID institutionId,
         UUID schoolGradeId,
         boolean interestArts,
-        ScholarshipCondition scholarshipCondition,
+        Integer scholarshipPercentage,
         Integer academicYear,
         String motherName,
         String schoolEnrollment,
@@ -30,7 +29,7 @@ public record LearnerResponse(
                 entity.getInstitutionId(),
                 entity.getSchoolGradeId(),
                 entity.isInterestArts(),
-                entity.getScholarshipCondition(),
+                entity.getScholarshipPercentage(),
                 entity.getAcademicYear(),
                 entity.getMotherName(),
                 entity.getSchoolEnrollment(),

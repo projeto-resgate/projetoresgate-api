@@ -4,6 +4,8 @@ import com.projetoresgate.projetoresgate_api.infrastructure.exception.InternalEx
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @DisplayName("Representative - Value Object Test")
@@ -87,5 +89,19 @@ class RepresentativeTest {
                 Representative.create("John Doe", null, null, longEmail)
         );
         assertEquals("O e-mail do representante não pode exceder 255 caracteres.", exception.getMessage());
+    }
+
+    @Test
+    @DisplayName("Representante vinculado a uma pessoa física não guarda nome nem contatos próprios")
+    void ofNaturalPerson_ShouldKeepOnlyTheLink() {
+        UUID personId = UUID.randomUUID();
+
+        Representative representative = Representative.ofNaturalPerson(personId);
+
+        assertTrue(representative.isNaturalPerson());
+        assertEquals(personId, representative.getNaturalPersonId());
+        assertNull(representative.getName());
+        assertNull(representative.getEmail());
+        assertFalse(Representative.create("Carla", null, null, null).isNaturalPerson());
     }
 }

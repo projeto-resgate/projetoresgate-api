@@ -1,6 +1,7 @@
 package com.projetoresgate.projetoresgate_api.core.academic.classgroup.usecase.command;
 
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
@@ -24,6 +25,10 @@ public record CreateClassGroupCommand(
         @Min(value = 1, message = "A duração do período letivo deve ser de pelo menos 1 mês")
         Integer durationInMonths,
         @Size(max = 2000, message = "A observação não pode exceder 2000 caracteres")
-        String note
+        String note,
+        @NotNull(message = "O ano letivo é obrigatório")
+        @Min(value = 1900, message = "O ano letivo deve estar entre 1900 e 2100")
+        @Max(value = 2100, message = "O ano letivo deve estar entre 1900 e 2100")
+        Integer academicYear
 ) {
 }

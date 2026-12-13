@@ -287,7 +287,7 @@ class ListingQueriesIntegrationTest extends PostgresIntegrationTest {
         flushAndClear();
 
         List<ClassGroupSummaryResponse> all = findAllClassGroups.handle(new FindAllClassGroupsQuery(
-                tag, null, null, null, PageRequest.of(0, 10, Sort.by("title")))).getContent();
+                tag, null, null, null, null, PageRequest.of(0, 10, Sort.by("title")))).getContent();
 
         assertEquals(3, all.size());
         assertEquals(List.of(alphaGroup.getTitle(), alphaGroup.getTitle(), betaGroup.getTitle()),
@@ -296,9 +296,9 @@ class ListingQueriesIntegrationTest extends PostgresIntegrationTest {
         assertEquals("Beta " + tag, betaRow.programName());
         assertEquals("Escola Fantasia", betaRow.institutionName());
         assertEquals(2, findAllClassGroups.handle(new FindAllClassGroupsQuery(
-                null, alpha.getId(), school.getId(), null, PageRequest.of(0, 10))).getTotalElements());
+                null, alpha.getId(), school.getId(), null, null, PageRequest.of(0, 10))).getTotalElements());
         assertEquals(1, findAllClassGroups.handle(new FindAllClassGroupsQuery(
-                null, alpha.getId(), null, false, PageRequest.of(0, 10))).getTotalElements());
+                null, alpha.getId(), null, false, null, PageRequest.of(0, 10))).getTotalElements());
     }
 
     @Test
@@ -360,14 +360,33 @@ class ListingQueriesIntegrationTest extends PostgresIntegrationTest {
         flushAndClear();
 
         List<ClassGroupSummaryResponse> all = findAllClassGroups.handle(new FindAllClassGroupsQuery(
-                null, program.getId(), null, null, PageRequest.of(0, 10))).getContent();
+                null, program.getId(), null, null, null, PageRequest.of(0, 10))).getContent();
         List<ClassGroupSummaryResponse> active = findAllClassGroups.handle(new FindAllClassGroupsQuery(
-                null, program.getId(), null, true, PageRequest.of(0, 10))).getContent();
+                null, program.getId(), null, true, null, PageRequest.of(0, 10))).getContent();
 
         assertEquals(3, all.size());
         assertTrue(all.stream().filter(row -> row.id().equals(running.getId())).findFirst().orElseThrow().active());
         assertFalse(all.stream().filter(row -> row.id().equals(future.getId())).findFirst().orElseThrow().active());
         assertFalse(all.stream().filter(row -> row.id().equals(finished.getId())).findFirst().orElseThrow().active());
         assertEquals(List.of(running.getId()), active.stream().map(ClassGroupSummaryResponse::id).toList());
+    }
+
+    @Test
+    @DisplayName("Lista de turmas traz o ano letivo e filtra por ele")
+    void classGroups_ShouldReturnAndFilterByAcademicYear() {
+        Program program = givenProgram("Ano letivo");
+        LegalPerson school = givenLegalPerson("Escola Ano", null, "Escola Ano");
+        ClassGroup current = classGroupRepository.save(ClassGroup.create(program.getId(), school.getId(), 20,
+                LocalDateTime.of(2026, 11, 3, 8, 0), 6, 2027, null, "Turma " + tag, List.of()));
+        classGroupRepository.save(ClassGroup.create(program.getId(), school.getId(), 20,
+                LocalDateTime.of(2026, 2, 3, 8, 0), 6, 2026, null, "Turma " + tag, List.of()));
+        flushAndClear();
+
+        List<ClassGroupSummaryResponse> rows = findAllClassGroups.handle(new FindAllClassGroupsQuery(
+                null, program.getId(), null, null, 2027, PageRequest.of(0, 10))).getContent();
+
+        assertEquals(1, rows.size());
+        assertEquals(current.getId(), rows.getFirst().id());
+        assertEquals(2027, rows.getFirst().academicYear());
     }
 }

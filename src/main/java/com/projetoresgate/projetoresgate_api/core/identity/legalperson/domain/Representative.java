@@ -6,9 +6,14 @@ import jakarta.persistence.Embeddable;
 import org.springframework.util.StringUtils;
 
 import java.io.Serializable;
+import java.util.UUID;
+
+import static java.util.Objects.nonNull;
 
 @Embeddable
 public class Representative implements Serializable {
+
+    private UUID naturalPersonId;
 
     private String name;
 
@@ -33,7 +38,21 @@ public class Representative implements Serializable {
         return new Representative(name, cellphone, phone, email);
     }
 
+    public static Representative ofNaturalPerson(UUID naturalPersonId) {
+        Representative representative = new Representative();
+        representative.naturalPersonId = naturalPersonId;
+        representative.validate();
+        return representative;
+    }
+
     public void validate() {
+        if (nonNull(this.naturalPersonId)) {
+            this.name = null;
+            this.cellphone = null;
+            this.phone = null;
+            this.email = null;
+            return;
+        }
         this.cellphone = MaskUtils.unmask(this.cellphone);
         this.phone = MaskUtils.unmask(this.phone);
         if (!StringUtils.hasText(this.name)) {
@@ -51,6 +70,14 @@ public class Representative implements Serializable {
         if (StringUtils.hasText(this.email) && this.email.length() > 255) {
             throw new InternalException("O e-mail do representante não pode exceder 255 caracteres.");
         }
+    }
+
+    public UUID getNaturalPersonId() {
+        return naturalPersonId;
+    }
+
+    public boolean isNaturalPerson() {
+        return nonNull(naturalPersonId);
     }
 
     public String getName() {

@@ -16,5 +16,7 @@ public interface ClassGroupRow {
 
     String getInstitutionName();
 
+    Integer getAcademicYear();
+
     boolean getActive();
 }

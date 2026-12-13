@@ -76,7 +76,7 @@ class CreateClassGroupServiceTest {
 
         CreateClassGroupCommand command = new CreateClassGroupCommand(
                 PROGRAM_ID, INSTITUTION_ID, List.of(UUID.randomUUID(), UUID.randomUUID()),
-                30, START_DATE, 6, null);
+                30, START_DATE, 6, null, 2026);
 
         service.handle(command);
 
@@ -99,7 +99,7 @@ class CreateClassGroupServiceTest {
 
         CreateClassGroupCommand command = new CreateClassGroupCommand(
                 PROGRAM_ID, INSTITUTION_ID, List.of(UUID.randomUUID()),
-                30, START_DATE, 6, null);
+                30, START_DATE, 6, null, 2026);
 
         assertThrows(InternalException.class, () -> service.handle(command));
 
@@ -115,7 +115,7 @@ class CreateClassGroupServiceTest {
 
         CreateClassGroupCommand command = new CreateClassGroupCommand(
                 PROGRAM_ID, INSTITUTION_ID, List.of(UUID.randomUUID(), UUID.randomUUID()),
-                30, START_DATE, 6, null);
+                30, START_DATE, 6, null, 2026);
 
         assertThrows(InternalException.class, () -> service.handle(command));
 

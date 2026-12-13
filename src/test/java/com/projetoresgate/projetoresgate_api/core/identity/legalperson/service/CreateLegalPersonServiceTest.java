@@ -1,5 +1,7 @@
 package com.projetoresgate.projetoresgate_api.core.identity.legalperson.service;
 
+import com.projetoresgate.projetoresgate_api.infrastructure.exception.ResourceNotFoundException;
+import com.projetoresgate.projetoresgate_api.core.identity.naturalperson.repository.NaturalPersonRepository;
 import com.projetoresgate.projetoresgate_api.core.identity.address.usecase.command.AddressCommand;
 import com.projetoresgate.projetoresgate_api.core.identity.legalperson.domain.LegalPerson;
 import com.projetoresgate.projetoresgate_api.core.identity.legalperson.domain.Representative;
@@ -15,6 +17,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -26,6 +30,9 @@ class CreateLegalPersonServiceTest {
 
     @Mock
     private LegalPersonRepository repository;
+
+    @Mock
+    private NaturalPersonRepository naturalPersonRepository;
 
     @InjectMocks
     private CreateLegalPersonService service;
@@ -142,6 +149,38 @@ class CreateLegalPersonServiceTest {
         InternalException exception = assertThrows(InternalException.class, () -> service.handle(command));
         assertEquals("A razão social não pode ser vazia.", exception.getMessage());
 
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Representante vinculado: exige que a pessoa física exista e guarda só o vínculo")
+    void handle_ShouldLinkRepresentativeToExistingNaturalPerson() {
+        UUID personId = UUID.randomUUID();
+        CreateLegalPersonCommand command = new CreateLegalPersonCommand(
+                "Razão Social LTDA", null, null, "11222333000181", null,
+                RegistrationStatus.ACTIVE, CompanyStatus.ACTIVE, buildAddress(), Representative.ofNaturalPerson(personId));
+
+        when(repository.existsByCnpj(anyString())).thenReturn(false);
+        when(repository.save(any(LegalPerson.class))).thenAnswer(i -> i.getArgument(0));
+
+        LegalPerson created = service.handle(command);
+
+        verify(naturalPersonRepository).findByIdOrThrow(personId);
+        assertEquals(personId, created.getRepresentative().getNaturalPersonId());
+    }
+
+    @Test
+    @DisplayName("Representante vinculado a pessoa física inexistente: 404 e nada é salvo")
+    void handle_ShouldFailWhenRepresentativePersonDoesNotExist() {
+        UUID personId = UUID.randomUUID();
+        CreateLegalPersonCommand command = new CreateLegalPersonCommand(
+                "Razão Social LTDA", null, null, "11222333000181", null,
+                RegistrationStatus.ACTIVE, CompanyStatus.ACTIVE, buildAddress(), Representative.ofNaturalPerson(personId));
+
+        when(naturalPersonRepository.findByIdOrThrow(personId))
+                .thenThrow(new ResourceNotFoundException("Pessoa física não encontrada com ID: " + personId));
+
+        assertThrows(ResourceNotFoundException.class, () -> service.handle(command));
         verify(repository, never()).save(any());
     }
 }

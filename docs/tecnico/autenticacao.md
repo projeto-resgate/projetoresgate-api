@@ -164,7 +164,8 @@ sequenceDiagram
 
 - A resposta é **sempre 200** em `forgot-password`, para não revelar se o e-mail existe.
 - O token vale **10 minutos** e é de uso único.
-- ⚠️ Trocar a senha **não** invalida sessões existentes (não incrementa `tokenVersion`).
+- Trocar a senha **revoga todos os refresh tokens** do usuário: nenhuma sessão é renovada depois disso. O access token
+  já emitido continua valendo até vencer (até 15 min), porque a troca não incrementa `tokenVersion`.
 - O link do e-mail é `<FRONTEND_URL>/reset-password?token=...` (propriedade `app.frontend-url`; a barra final é ignorada).
 
 ## Fluxo: confirmação de e-mail (pessoa física)

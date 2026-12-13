@@ -72,7 +72,7 @@ public class CreateLearnerService implements CreateLearnerUseCase {
                 command.institutionId(),
                 command.schoolGradeId(),
                 Boolean.TRUE.equals(command.interestArts()),
-                command.scholarshipCondition(),
+                command.scholarshipPercentage(),
                 command.academicYear(),
                 command.motherName(),
                 command.schoolEnrollment()

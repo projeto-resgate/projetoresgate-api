@@ -6,7 +6,6 @@ import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.Respon
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.Kinship;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.LearnerStatus;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.ResponsibleType;
-import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.ScholarshipCondition;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.repository.LearnerRepository;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.repository.ResponsibleRepository;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.usecase.FindLearnerByIdUseCase;
@@ -109,7 +108,7 @@ class UpdateLearnerServiceTest {
         UUID schoolGradeId = UUID.randomUUID();
 
         service.handle(new UpdateLearnerCommand(existing.getId(), NATURAL_PERSON_ID, FAMILY_GROUP_ID,
-                institutionId, schoolGradeId, true, ScholarshipCondition.PARTIAL, 2027,
+                institutionId, schoolGradeId, true, 50, 2027,
                 "Maria da Silva", "MAT-2027-0001", List.of()));
 
         ArgumentCaptor<Learner> captor = ArgumentCaptor.forClass(Learner.class);
@@ -119,7 +118,7 @@ class UpdateLearnerServiceTest {
         assertEquals(institutionId, captor.getValue().getInstitutionId());
         assertEquals(schoolGradeId, captor.getValue().getSchoolGradeId());
         assertTrue(captor.getValue().isInterestArts());
-        assertEquals(ScholarshipCondition.PARTIAL, captor.getValue().getScholarshipCondition());
+        assertEquals(50, captor.getValue().getScholarshipPercentage());
         assertEquals(2027, captor.getValue().getAcademicYear());
         assertEquals("Maria da Silva", captor.getValue().getMotherName());
         assertEquals("MAT-2027-0001", captor.getValue().getSchoolEnrollment());

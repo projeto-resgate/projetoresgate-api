@@ -1,5 +1,6 @@
 package com.projetoresgate.projetoresgate_api.core.academic.classgroup.api;
 
+import com.projetoresgate.projetoresgate_api.core.academic.classgroup.usecase.query.FindAllClassGroupsQuery;
 import tools.jackson.databind.ObjectMapper;
 import com.projetoresgate.projetoresgate_api.config.security.WithMockCustomUser;
 import com.projetoresgate.projetoresgate_api.core.academic.classgroup.api.dto.ClassGroupResponse;
@@ -93,6 +94,7 @@ class ClassGroupControllerTest {
                 LocalDateTime.of(2026, 2, 1, 8, 0),
                 LocalDateTime.of(2026, 8, 1, 8, 0),
                 6,
+                2026,
                 null,
                 true,
                 LocalDateTime.of(2026, 1, 10, 10, 0)
@@ -105,7 +107,7 @@ class ClassGroupControllerTest {
     void create_ShouldReturn201() throws Exception {
         CreateClassGroupCommand command = new CreateClassGroupCommand(
                 PROGRAM_ID, INSTITUTION_ID, List.of(SCHOOL_GRADE_ID), 30,
-                LocalDateTime.of(2026, 2, 1, 8, 0), 6, null);
+                LocalDateTime.of(2026, 2, 1, 8, 0), 6, null, 2026);
 
         when(createUseCase.handle(any(CreateClassGroupCommand.class))).thenReturn(givenResponse());
 
@@ -148,7 +150,7 @@ class ClassGroupControllerTest {
         when(updateUseCase.handle(any(UpdateClassGroupCommand.class))).thenReturn(givenResponse());
 
         UpdateClassGroupCommand body = new UpdateClassGroupCommand(
-                null, PROGRAM_ID, INSTITUTION_ID, null, 40, LocalDateTime.of(2026, 2, 1, 8, 0), 6, null, true);
+                null, PROGRAM_ID, INSTITUTION_ID, null, 40, LocalDateTime.of(2026, 2, 1, 8, 0), 6, null, true, 2026);
 
         mockMvc.perform(put("/class-group/{id}", CLASS_GROUP_ID)
                         .with(csrf())
@@ -166,7 +168,7 @@ class ClassGroupControllerTest {
     @DisplayName("PUT /class-group/{id} - Deve exigir os mesmos campos obrigatórios do POST")
     void update_ShouldReturn400WhenRequiredFieldIsMissing() throws Exception {
         UpdateClassGroupCommand body = new UpdateClassGroupCommand(
-                null, null, INSTITUTION_ID, null, 40, null, 6, null, true);
+                null, null, INSTITUTION_ID, null, 40, null, 6, null, true, 2026);
 
         mockMvc.perform(put("/class-group/{id}", CLASS_GROUP_ID)
                         .with(csrf())
@@ -182,7 +184,7 @@ class ClassGroupControllerTest {
     @DisplayName("GET /class-group - Deve retornar 200 com a página")
     void findAll_ShouldReturnPage() throws Exception {
         ClassGroupSummaryResponse summary = new ClassGroupSummaryResponse(
-                CLASS_GROUP_ID, "Programa A - 1ª Série", PROGRAM_ID, "Programa A", INSTITUTION_ID, "Escola X", true);
+                CLASS_GROUP_ID, "Programa A - 1ª Série", PROGRAM_ID, "Programa A", INSTITUTION_ID, "Escola X", 2026, true);
         Page<ClassGroupSummaryResponse> page = new PageImpl<>(List.of(summary), PageRequest.of(0, 10), 1);
 
         when(findAllUseCase.handle(any())).thenReturn(page);
@@ -229,5 +231,40 @@ class ClassGroupControllerTest {
         verify(softDeleteUseCase).handle(captor.capture());
 
         assertEquals(CLASS_GROUP_ID, captor.getValue().id());
+    }
+
+    @Test
+    @WithMockCustomUser
+    @DisplayName("POST /class-group - Deve retornar 400 sem ano letivo ou com ano fora do intervalo")
+    void create_ShouldReturn400WithoutValidAcademicYear() throws Exception {
+        String base = """
+                {"programId": "%s", "institutionId": "%s", "studentProjections": 20,
+                 "startDate": "2026-02-01T08:00:00", "durationInMonths": 6%s}
+                """;
+
+        mockMvc.perform(post("/class-group").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content(base.formatted(PROGRAM_ID, INSTITUTION_ID, "")))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(containsString("O ano letivo é obrigatório")));
+        mockMvc.perform(post("/class-group").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content(base.formatted(PROGRAM_ID, INSTITUTION_ID, ", \"academicYear\": 1800")))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(containsString("O ano letivo deve estar entre 1900 e 2100")));
+
+        verify(createUseCase, never()).handle(any());
+    }
+
+    @Test
+    @WithMockCustomUser
+    @DisplayName("GET /class-group - Deve repassar o filtro de ano letivo")
+    void findAll_ShouldPassAcademicYearFilter() throws Exception {
+        when(findAllUseCase.handle(any())).thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 10), 0));
+
+        mockMvc.perform(get("/class-group").param("academicYear", "2027").with(csrf()))
+                .andExpect(status().isOk());
+
+        ArgumentCaptor<FindAllClassGroupsQuery> captor = ArgumentCaptor.forClass(FindAllClassGroupsQuery.class);
+        verify(findAllUseCase).handle(captor.capture());
+        assertEquals(2027, captor.getValue().academicYear());
     }
 }

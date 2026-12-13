@@ -5,7 +5,9 @@ import com.projetoresgate.projetoresgate_api.shared.entity.AuditableEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
+import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import static java.util.Objects.nonNull;
@@ -28,6 +30,12 @@ public class ClassLearner extends AuditableEntity {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    @Column(name = "dropout_reason", columnDefinition = "TEXT")
+    private String dropoutReason;
+
+    @Column(name = "dropout_date")
+    private LocalDate dropoutDate;
 
     protected ClassLearner() {
     }
@@ -57,8 +65,26 @@ public class ClassLearner extends AuditableEntity {
         this.active = false;
     }
 
+    public void dropOut(String reason, LocalDate eventDate) {
+        if (!this.active) {
+            throw new IllegalStateException("O educando já está desativado nesta turma.");
+        }
+        if (!StringUtils.hasText(reason)) {
+            throw new InternalException("O motivo da desistência é obrigatório.");
+        }
+        LocalDate date = nonNull(eventDate) ? eventDate : LocalDate.now();
+        if (date.isAfter(LocalDate.now())) {
+            throw new InternalException("A data da desistência não pode estar no futuro.");
+        }
+        this.active = false;
+        this.dropoutReason = reason.trim();
+        this.dropoutDate = date;
+    }
+
     public void activate() {
         this.active = true;
+        this.dropoutReason = null;
+        this.dropoutDate = null;
     }
 
     public UUID getId() {
@@ -75,5 +101,13 @@ public class ClassLearner extends AuditableEntity {
 
     public boolean isActive() {
         return active;
+    }
+
+    public String getDropoutReason() {
+        return dropoutReason;
+    }
+
+    public LocalDate getDropoutDate() {
+        return dropoutDate;
     }
 }

@@ -1,5 +1,7 @@
 package com.projetoresgate.projetoresgate_api.core.identity.legalperson.service;
 
+import com.projetoresgate.projetoresgate_api.core.identity.naturalperson.repository.NaturalPersonRepository;
+import com.projetoresgate.projetoresgate_api.core.identity.legalperson.domain.Representative;
 import com.projetoresgate.projetoresgate_api.core.identity.address.domain.Address;
 import com.projetoresgate.projetoresgate_api.core.identity.address.usecase.command.AddressCommand;
 import com.projetoresgate.projetoresgate_api.core.identity.legalperson.domain.LegalPerson;
@@ -17,14 +19,17 @@ import static java.util.Objects.nonNull;
 public class CreateLegalPersonService implements CreateLegalPersonUseCase {
 
     private final LegalPersonRepository repository;
+    private final NaturalPersonRepository naturalPersonRepository;
 
-    public CreateLegalPersonService(LegalPersonRepository repository) {
+    public CreateLegalPersonService(LegalPersonRepository repository, NaturalPersonRepository naturalPersonRepository) {
         this.repository = repository;
+        this.naturalPersonRepository = naturalPersonRepository;
     }
 
     @Override
     @Transactional
     public LegalPerson handle(CreateLegalPersonCommand command) {
+        ensureRepresentativePersonExists(command.representative());
         String cnpj = command.cnpj();
 
         if (nonNull(cnpj) && !cnpj.isBlank() && repository.existsByCnpj(cnpj)) {
@@ -62,5 +67,11 @@ public class CreateLegalPersonService implements CreateLegalPersonUseCase {
                 command.city(),
                 command.state()
         );
+    }
+
+    private void ensureRepresentativePersonExists(Representative representative) {
+        if (nonNull(representative) && representative.isNaturalPerson()) {
+            naturalPersonRepository.findByIdOrThrow(representative.getNaturalPersonId());
+        }
     }
 }

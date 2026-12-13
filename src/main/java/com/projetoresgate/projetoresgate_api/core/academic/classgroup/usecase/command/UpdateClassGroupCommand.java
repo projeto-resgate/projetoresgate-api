@@ -2,6 +2,7 @@ package com.projetoresgate.projetoresgate_api.core.academic.classgroup.usecase.c
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
@@ -28,10 +29,14 @@ public record UpdateClassGroupCommand(
         Integer durationInMonths,
         @Size(max = 2000, message = "A observação não pode exceder 2000 caracteres")
         String note,
-        Boolean active
+        Boolean active,
+        @NotNull(message = "O ano letivo é obrigatório")
+        @Min(value = 1900, message = "O ano letivo deve estar entre 1900 e 2100")
+        @Max(value = 2100, message = "O ano letivo deve estar entre 1900 e 2100")
+        Integer academicYear
 ) {
     public UpdateClassGroupCommand withId(UUID id) {
         return new UpdateClassGroupCommand(id, this.programId, this.institutionId, this.schoolGradeIds,
-                this.studentProjections, this.startDate, this.durationInMonths, this.note, this.active);
+                this.studentProjections, this.startDate, this.durationInMonths, this.note, this.active, this.academicYear);
     }
 }

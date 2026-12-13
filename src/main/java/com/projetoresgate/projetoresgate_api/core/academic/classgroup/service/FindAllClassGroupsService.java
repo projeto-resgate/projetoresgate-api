@@ -27,7 +27,7 @@ public class FindAllClassGroupsService implements FindAllClassGroupsUseCase {
         String searchTerm = StringUtils.hasText(query.searchTerm()) ? query.searchTerm() : null;
 
         return repository.findRows(searchTerm, query.programId(), query.institutionId(), query.active(),
-                        LocalDateTime.now(), PageRequest.of(query.pageable().getPageNumber(), query.pageable().getPageSize()))
+                        query.academicYear(), LocalDateTime.now(), PageRequest.of(query.pageable().getPageNumber(), query.pageable().getPageSize()))
                 .map(ClassGroupSummaryResponse::fromRow);
     }
 }

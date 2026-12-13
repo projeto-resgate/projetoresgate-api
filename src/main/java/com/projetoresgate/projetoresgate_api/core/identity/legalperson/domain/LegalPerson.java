@@ -46,6 +46,7 @@ public class LegalPerson extends AuditableEntity {
 
     @Embedded
     @AttributeOverrides({
+            @AttributeOverride(name = "naturalPersonId", column = @Column(name = "representative_natural_person_id")),
             @AttributeOverride(name = "name", column = @Column(name = "representative_name")),
             @AttributeOverride(name = "cellphone", column = @Column(name = "representative_cellphone")),
             @AttributeOverride(name = "phone", column = @Column(name = "representative_phone")),

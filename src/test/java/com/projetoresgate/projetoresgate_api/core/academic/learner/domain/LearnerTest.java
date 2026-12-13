@@ -4,7 +4,6 @@ import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.LearnerStatus;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.LearnerStatusEventType;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.ResponsibleType;
-import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.ScholarshipCondition;
 import com.projetoresgate.projetoresgate_api.infrastructure.exception.InternalException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,14 +35,14 @@ class LearnerTest {
         UUID schoolGradeId = UUID.randomUUID();
 
         Learner learner = Learner.create(LEARNER_PERSON_ID, institutionId, schoolGradeId, true,
-                ScholarshipCondition.PARTIAL, 2026, "Maria da Silva", "MAT-2026-0001");
+                50, 2026, "Maria da Silva", "MAT-2026-0001");
 
         assertNotNull(learner.getId());
         assertEquals(LEARNER_PERSON_ID, learner.getNaturalPersonId());
         assertEquals(institutionId, learner.getInstitutionId());
         assertEquals(schoolGradeId, learner.getSchoolGradeId());
         assertTrue(learner.isInterestArts());
-        assertEquals(ScholarshipCondition.PARTIAL, learner.getScholarshipCondition());
+        assertEquals(50, learner.getScholarshipPercentage());
         assertEquals(2026, learner.getAcademicYear());
         assertEquals("Maria da Silva", learner.getMotherName());
         assertEquals("MAT-2026-0001", learner.getSchoolEnrollment());
@@ -204,7 +203,7 @@ class LearnerTest {
                 .institutionId(institutionId)
                 .schoolGradeId(schoolGradeId)
                 .interestArts(true)
-                .scholarshipCondition(ScholarshipCondition.FULL)
+                .scholarshipPercentage(100)
                 .academicYear(2027)
                 .motherName("Maria da Silva")
                 .schoolEnrollment("MAT-2027-0001")
@@ -213,7 +212,7 @@ class LearnerTest {
         assertEquals(institutionId, learner.getInstitutionId());
         assertEquals(schoolGradeId, learner.getSchoolGradeId());
         assertTrue(learner.isInterestArts());
-        assertEquals(ScholarshipCondition.FULL, learner.getScholarshipCondition());
+        assertEquals(100, learner.getScholarshipPercentage());
         assertEquals(2027, learner.getAcademicYear());
         assertEquals("Maria da Silva", learner.getMotherName());
         assertEquals("MAT-2027-0001", learner.getSchoolEnrollment());
@@ -326,5 +325,17 @@ class LearnerTest {
         assertEquals(LearnerStatusEventType.DROPOUT, learner.getStatusHistory().get(0).getType());
         assertEquals(LearnerStatusEventType.REACTIVATION, learner.getStatusHistory().get(1).getType());
         assertEquals(LearnerStatusEventType.DROPOUT, learner.getStatusHistory().get(2).getType());
+    }
+
+    @Test
+    @DisplayName("Percentual da bolsa é opcional e, quando informado, fica entre 0 e 100")
+    void scholarshipPercentage_ShouldBeBetweenZeroAndHundred() {
+        UUID personId = UUID.randomUUID();
+
+        assertNull(Learner.create(personId, null, null, false, null, 2026, null, null).getScholarshipPercentage());
+        assertEquals(0, Learner.create(personId, null, null, false, 0, 2026, null, null).getScholarshipPercentage());
+        assertEquals(100, Learner.create(personId, null, null, false, 100, 2026, null, null).getScholarshipPercentage());
+        assertThrows(InternalException.class, () -> Learner.create(personId, null, null, false, -1, 2026, null, null));
+        assertThrows(InternalException.class, () -> Learner.create(personId, null, null, false, 101, 2026, null, null));
     }
 }

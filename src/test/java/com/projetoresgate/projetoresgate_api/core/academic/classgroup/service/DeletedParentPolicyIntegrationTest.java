@@ -87,7 +87,7 @@ class DeletedParentPolicyIntegrationTest extends PostgresIntegrationTest {
     private ClassGroupResponse givenClassGroup(Program program, LegalPerson institution, SchoolGrade... grades) {
         ClassGroupResponse created = createClassGroup.handle(new CreateClassGroupCommand(
                 program.getId(), institution.getId(), List.of(grades).stream().map(SchoolGrade::getId).toList(),
-                30, START, 6, null));
+                30, START, 6, null, 2026));
         entityManager.flush();
         entityManager.clear();
         return created;
@@ -107,7 +107,7 @@ class DeletedParentPolicyIntegrationTest extends PostgresIntegrationTest {
         flushAndClear();
 
         assertThrows(ResourceNotFoundException.class, () -> createClassGroup.handle(new CreateClassGroupCommand(
-                program.getId(), institution.getId(), null, 30, START, 6, null)));
+                program.getId(), institution.getId(), null, 30, START, 6, null, 2026)));
     }
 
     @Test
@@ -121,7 +121,7 @@ class DeletedParentPolicyIntegrationTest extends PostgresIntegrationTest {
         flushAndClear();
 
         assertThrows(ResourceNotFoundException.class, () -> updateClassGroup.handle(new UpdateClassGroupCommand(
-                created.id(), deleted.getId(), null, null, null, null, null, null, null)));
+                created.id(), deleted.getId(), null, null, null, null, null, null, null, 2026)));
     }
 
     @Test
@@ -133,7 +133,7 @@ class DeletedParentPolicyIntegrationTest extends PostgresIntegrationTest {
         flushAndClear();
 
         assertThrows(ResourceNotFoundException.class, () -> createClassGroup.handle(new CreateClassGroupCommand(
-                program.getId(), institution.getId(), null, 30, START, 6, null)));
+                program.getId(), institution.getId(), null, 30, START, 6, null, 2026)));
     }
 
     @Test
@@ -147,9 +147,9 @@ class DeletedParentPolicyIntegrationTest extends PostgresIntegrationTest {
         flushAndClear();
 
         assertThrows(RuntimeException.class, () -> createClassGroup.handle(new CreateClassGroupCommand(
-                program.getId(), institution.getId(), List.of(grade.getId()), 30, START, 6, null)));
+                program.getId(), institution.getId(), List.of(grade.getId()), 30, START, 6, null, 2026)));
         assertThrows(RuntimeException.class, () -> updateClassGroup.handle(new UpdateClassGroupCommand(
-                existing.id(), null, null, List.of(grade.getId()), null, null, null, null, null)));
+                existing.id(), null, null, List.of(grade.getId()), null, null, null, null, null, 2026)));
     }
 
     @Test
