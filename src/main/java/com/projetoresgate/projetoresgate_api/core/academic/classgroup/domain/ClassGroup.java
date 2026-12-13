@@ -25,6 +25,8 @@ public class ClassGroup extends AuditableEntity {
 
     private static final int TITLE_MAX_LENGTH = 255;
     private static final int NOTE_MAX_LENGTH = 2000;
+    private static final int MIN_ACADEMIC_YEAR = 1900;
+    private static final int MAX_ACADEMIC_YEAR = 2100;
 
     @Id
     private UUID id;
@@ -40,6 +42,9 @@ public class ClassGroup extends AuditableEntity {
 
     @Column(name = "end_date", nullable = false)
     private LocalDateTime endDate;
+
+    @Column(name = "academic_year", nullable = false)
+    private Integer academicYear;
 
     @Column(columnDefinition = "TEXT")
     private String note;
@@ -63,14 +68,15 @@ public class ClassGroup extends AuditableEntity {
     }
 
     private ClassGroup(UUID id, UUID programId, UUID institutionId, Integer studentProjections,
-                       LocalDateTime startDate, Integer durationInMonths, String note, String title,
-                       List<SchoolGradeRef> schoolGradeList) {
+                       LocalDateTime startDate, Integer durationInMonths, Integer academicYear, String note,
+                       String title, List<SchoolGradeRef> schoolGradeList) {
         this.id = id;
         this.programId = programId;
         this.institutionId = institutionId;
         this.studentProjections = studentProjections;
         this.startDate = startDate;
         this.endDate = resolveEndDate(startDate, durationInMonths);
+        this.academicYear = academicYear;
         this.note = note;
         this.title = title;
         this.active = true;
@@ -79,10 +85,19 @@ public class ClassGroup extends AuditableEntity {
     }
 
     public static ClassGroup create(UUID programId, UUID institutionId, Integer studentProjections,
+                                    LocalDateTime startDate, Integer durationInMonths, Integer academicYear,
+                                    String note, String programName, List<SchoolGradeRef> schoolGradeList) {
+        return new ClassGroup(UUID.randomUUID(), programId, institutionId, studentProjections, startDate,
+                durationInMonths, academicYear, note, composeTitle(programName, schoolGradeList, List.of()),
+                schoolGradeList);
+    }
+
+    // Atalho com o ano letivo igual ao ano da data de início
+    public static ClassGroup create(UUID programId, UUID institutionId, Integer studentProjections,
                                     LocalDateTime startDate, Integer durationInMonths, String note,
                                     String programName, List<SchoolGradeRef> schoolGradeList) {
-        return new ClassGroup(UUID.randomUUID(), programId, institutionId, studentProjections, startDate,
-                durationInMonths, note, composeTitle(programName, schoolGradeList, List.of()), schoolGradeList);
+        return create(programId, institutionId, studentProjections, startDate, durationInMonths,
+                nonNull(startDate) ? startDate.getYear() : null, note, programName, schoolGradeList);
     }
 
     private static LocalDateTime resolveEndDate(LocalDateTime startDate, Integer durationInMonths) {
@@ -116,6 +131,12 @@ public class ClassGroup extends AuditableEntity {
         }
         if (this.endDate.isBefore(this.startDate)) {
             throw new InternalException("A data de término não pode ser anterior à data de início.");
+        }
+        if (!nonNull(this.academicYear)) {
+            throw new InternalException("O ano letivo da turma é obrigatório.");
+        }
+        if (this.academicYear < MIN_ACADEMIC_YEAR || this.academicYear > MAX_ACADEMIC_YEAR) {
+            throw new InternalException("O ano letivo da turma deve estar entre 1900 e 2100.");
         }
         if (nonNull(this.note) && this.note.length() > NOTE_MAX_LENGTH) {
             throw new InternalException("A observação não pode exceder 2000 caracteres.");
@@ -226,6 +247,13 @@ public class ClassGroup extends AuditableEntity {
             return this;
         }
 
+        public Updater academicYear(Integer academicYear) {
+            if (nonNull(academicYear)) {
+                ClassGroup.this.academicYear = academicYear;
+            }
+            return this;
+        }
+
         public Updater note(String note) {
             ClassGroup.this.note = note;
             return this;
@@ -286,6 +314,10 @@ public class ClassGroup extends AuditableEntity {
 
     public UUID getInstitutionId() {
         return institutionId;
+    }
+
+    public Integer getAcademicYear() {
+        return academicYear;
     }
 
     public boolean isActive() {

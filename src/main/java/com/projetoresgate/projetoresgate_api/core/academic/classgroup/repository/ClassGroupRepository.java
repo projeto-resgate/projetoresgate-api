@@ -39,6 +39,7 @@ public interface ClassGroupRepository extends JpaRepository<ClassGroup, UUID>, J
                    p.name as "programName",
                    cg.institution_id as "institutionId",
                    coalesce(nullif(trim(lp.display_name), ''), nullif(trim(lp.trade_name), ''), lp.corporate_name) as "institutionName",
+                   cg.academic_year as "academicYear",
                    (cg.active and cg.start_date <= :now and cg.end_date >= :now) as "active"
             from class_group cg
             left join program p on p.id = cg.program_id
@@ -47,6 +48,7 @@ public interface ClassGroupRepository extends JpaRepository<ClassGroup, UUID>, J
               and (cast(:searchTerm as text) is null or strpos(lower(cg.title), lower(cast(:searchTerm as text))) > 0)
               and (cast(:programId as uuid) is null or cg.program_id = cast(:programId as uuid))
               and (cast(:institutionId as uuid) is null or cg.institution_id = cast(:institutionId as uuid))
+              and (cast(:academicYear as integer) is null or cg.academic_year = cast(:academicYear as integer))
               and (cast(:active as boolean) is null or (cg.active and cg.start_date <= :now and cg.end_date >= :now) = cast(:active as boolean))
             order by cg.title asc, cg.id asc
             """,
@@ -57,6 +59,7 @@ public interface ClassGroupRepository extends JpaRepository<ClassGroup, UUID>, J
               and (cast(:searchTerm as text) is null or strpos(lower(cg.title), lower(cast(:searchTerm as text))) > 0)
               and (cast(:programId as uuid) is null or cg.program_id = cast(:programId as uuid))
               and (cast(:institutionId as uuid) is null or cg.institution_id = cast(:institutionId as uuid))
+              and (cast(:academicYear as integer) is null or cg.academic_year = cast(:academicYear as integer))
               and (cast(:active as boolean) is null or (cg.active and cg.start_date <= :now and cg.end_date >= :now) = cast(:active as boolean))
             """,
             nativeQuery = true)
@@ -64,6 +67,7 @@ public interface ClassGroupRepository extends JpaRepository<ClassGroup, UUID>, J
                                  @Param("programId") UUID programId,
                                  @Param("institutionId") UUID institutionId,
                                  @Param("active") Boolean active,
+                                 @Param("academicYear") Integer academicYear,
                                  @Param("now") LocalDateTime now,
                                  Pageable pageable);
 

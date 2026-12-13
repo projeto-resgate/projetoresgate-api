@@ -7,7 +7,6 @@ import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.Respon
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.Kinship;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.LearnerStatus;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.ResponsibleType;
-import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.ScholarshipCondition;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.repository.LearnerRepository;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.usecase.FindLearnerByIdUseCase;
 import com.projetoresgate.projetoresgate_api.core.academic.learner.usecase.command.CreateLearnerCommand;
@@ -169,7 +168,7 @@ class CreateLearnerServiceTest {
         when(findLearnerByIdUseCase.handle(any(FindLearnerByIdQuery.class))).thenReturn(mockResponse());
 
         CreateLearnerCommand command = new CreateLearnerCommand(NATURAL_PERSON_ID, FAMILY_GROUP_ID,
-                institutionId, schoolGradeId, true, ScholarshipCondition.FULL, 2027,
+                institutionId, schoolGradeId, true, 100, 2027,
                 "Maria da Silva", "MAT-2027-0001", List.of());
 
 

@@ -267,7 +267,7 @@ classDiagram
         -UUID institutionId
         -UUID schoolGradeId
         -boolean interestArts
-        -ScholarshipCondition scholarshipCondition
+        -Integer scholarshipPercentage
         -Integer academicYear
         -String motherName
         -String schoolEnrollment
@@ -305,13 +305,6 @@ classDiagram
         DROPOUT
         REACTIVATION
     }
-    class ScholarshipCondition {
-        <<enumeration>>
-        NONE
-        FULL
-        PARTIAL
-        SOCIAL_ASSISTANCE
-    }
     class ResponsibleType {
         <<enumeration>>
         COMMUNICATION
@@ -339,7 +332,6 @@ classDiagram
     Learner "1" *-- "N" Responsible : cascade ALL, orphanRemoval
     Learner "1" *-- "N" LearnerStatusHistory : cascade ALL
     Learner --> LearnerStatus
-    Learner --> ScholarshipCondition
     Responsible --> ResponsibleType
     Responsible --> Kinship
     LearnerStatusHistory --> LearnerStatusEventType

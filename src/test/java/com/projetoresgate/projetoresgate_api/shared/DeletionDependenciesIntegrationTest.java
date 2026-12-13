@@ -1,5 +1,8 @@
 package com.projetoresgate.projetoresgate_api.shared;
 
+import com.projetoresgate.projetoresgate_api.core.identity.legalperson.api.dto.LegalPersonResponseAssembler;
+import com.projetoresgate.projetoresgate_api.core.identity.legalperson.api.dto.LegalPersonResponse;
+import com.projetoresgate.projetoresgate_api.core.identity.legalperson.domain.Representative;
 import com.projetoresgate.projetoresgate_api.core.academic.classgroup.domain.ClassCollaborator;
 import com.projetoresgate.projetoresgate_api.core.academic.classgroup.domain.ClassGroup;
 import com.projetoresgate.projetoresgate_api.core.academic.classgroup.domain.ClassLearner;
@@ -42,6 +45,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 @DataJpaTest
 @DisplayName("Contagem de dependências para bloquear exclusão - Integração")
@@ -237,5 +241,29 @@ class DeletionDependenciesIntegrationTest extends PostgresIntegrationTest {
         markDeleted("class_group", deletedClassGroup.getId());
 
         assertEquals(1, programRepository.countActiveClassGroups(program.getId()));
+    }
+
+    @Test
+    @DisplayName("Pessoa física representante de pessoa jurídica: conta o vínculo e a resposta usa os dados da pessoa")
+    void naturalPerson_ShouldCountLegalPersonRepresentation() {
+        NaturalPerson person = givenPerson(null);
+        LegalPerson company = givenLegalPerson("Empresa Representada");
+        company.update().representative(Representative.ofNaturalPerson(person.getId())).apply();
+        legalPersonRepository.save(company);
+        entityManager.flush();
+        entityManager.clear();
+
+        LegalPerson reloaded = legalPersonRepository.findByIdOrThrow(company.getId());
+        LegalPersonResponse response = new LegalPersonResponseAssembler(naturalPersonRepository).toResponse(reloaded);
+
+        assertEquals(person.getId(), reloaded.getRepresentative().getNaturalPersonId());
+        assertNull(reloaded.getRepresentative().getName());
+        assertEquals(person.getId(), response.representative().naturalPersonId());
+        assertEquals(person.getName(), response.representative().name());
+        assertEquals(person.getEmail(), response.representative().email());
+        assertEquals(1, naturalPersonRepository.countDependencies(person.getId()).getRepresentedLegalPersons());
+
+        markDeleted("legal_person", company.getId());
+        assertEquals(0, naturalPersonRepository.countDependencies(person.getId()).getRepresentedLegalPersons());
     }
 }

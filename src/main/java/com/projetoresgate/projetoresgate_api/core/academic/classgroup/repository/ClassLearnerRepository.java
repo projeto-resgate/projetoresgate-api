@@ -42,7 +42,9 @@ public interface ClassLearnerRepository extends JpaRepository<ClassLearner, UUID
                    np.rg as "learnerRg",
                    l.status as "learnerStatus",
                    cl.active as "active",
-                   cl.date_created as "dateCreated"
+                   cl.date_created as "dateCreated",
+                   cl.dropout_reason as "dropoutReason",
+                   cl.dropout_date as "dropoutDate"
             from class_learner cl
             join learner l on l.id = cl.learner_id and l.deleted_at is null
             join natural_person np on np.id = l.natural_person_id

@@ -40,6 +40,7 @@ Os sub-recursos são endpoints aninhados na turma:
 | Observação ≤ 2000 caracteres                                                                      | 400      |
 | Todas as séries informadas precisam existir (senão a operação inteira falha)                      | 400      |
 | **Ativa = a data de hoje está entre o início e o término** (`active` nas respostas é calculado; ao mudar as datas, muda junto) | —        |
+| **Ano letivo** (`academicYear`) obrigatório, entre 1900 e 2100                                   | 400      |
 
 ### Edição (`PUT /class-group/{id}`)
 
@@ -106,7 +107,7 @@ excluída** (409, RN-GER-05), então o título nunca perde uma série.
 | Turma e educando precisam existir                              | 404      |
 | A **pessoa física do educando precisa existir** (não excluída)  | 404      |
 | O educando **não pode estar duas vezes** na mesma turma, mesmo com o vínculo **inativo** | 409 |
-| ⚠️ **Não valida** o status do educando: dá para vincular um `DROPPED_OUT` | — |
+| Educando com **desistência geral** (`DROPPED_OUT`) não pode ser vinculado: reative-o antes (RN-TUR-13) | 409 |
 | ⚠️ **Não valida** compatibilidade de série nem a **previsão de alunos** (é só uma projeção) | — |
 
 A resposta já traz nome, CPF e **status** do educando, para a tela exibir "desistente".
@@ -120,6 +121,19 @@ Ao registrar desistência, **todos os vínculos** do educando com turmas viram `
 Reativar o educando **sem** informar turma não reativa os vínculos. Para trazê-lo de volta a uma turma, use
 `POST /learner/{id}/reactivate` com `classGroupId` (ver [educandos](fluxo-educandos.md#reativar-reactivate)):
 é o caminho certo para vínculo **inativo**, porque o `POST` desta rota devolve 409 quando o vínculo já existe.
+
+### Desistência e reativação só nesta turma
+
+Pela tela da turma, a desistência vale **só para ela**:
+
+| Ação | Rota | O que muda |
+|---|---|---|
+| Desistir na turma | `POST /class-group/{classGroupId}/learner/{id}/dropout {reason, eventDate?}` | O vínculo vira `active = false` e guarda `dropoutReason`/`dropoutDate`. Cadastro do educando e outras turmas **não mudam** |
+| Reativar na turma, cadastro ativo | `POST .../reactivate {note?}` | Só o vínculo volta a `active = true`; motivo e data são apagados |
+| Reativar na turma, educando desistente no geral | `POST .../reactivate {note?}` | Reativa o **cadastro** (com a observação no histórico) **e** o vínculo desta turma; as outras turmas continuam inativas |
+
+`id` é o id do **vínculo**. Desistir de vínculo já inativo e reativar vínculo já ativo (com cadastro ativo) dão 409.
+A lista de educandos da turma traz `dropoutReason` e `dropoutDate` de cada vínculo.
 
 ## Vincular educador
 

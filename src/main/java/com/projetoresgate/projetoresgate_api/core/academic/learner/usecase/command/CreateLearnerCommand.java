@@ -1,7 +1,8 @@
 package com.projetoresgate.projetoresgate_api.core.academic.learner.usecase.command;
 
-import com.projetoresgate.projetoresgate_api.core.academic.learner.domain.enums.ScholarshipCondition;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -16,7 +17,9 @@ public record CreateLearnerCommand(
         UUID institutionId,
         UUID schoolGradeId,
         Boolean interestArts,
-        ScholarshipCondition scholarshipCondition,
+        @Min(value = 0, message = "O percentual da bolsa deve estar entre 0 e 100")
+        @Max(value = 100, message = "O percentual da bolsa deve estar entre 0 e 100")
+        Integer scholarshipPercentage,
         Integer academicYear,
         @Size(max = 255, message = "O nome da mãe não pode exceder 255 caracteres")
         String motherName,

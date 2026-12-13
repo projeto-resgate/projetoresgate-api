@@ -73,7 +73,7 @@ public class UpdateLearnerService implements UpdateLearnerUseCase {
                 .institutionId(command.institutionId())
                 .schoolGradeId(command.schoolGradeId())
                 .interestArts(Boolean.TRUE.equals(command.interestArts()))
-                .scholarshipCondition(command.scholarshipCondition())
+                .scholarshipPercentage(command.scholarshipPercentage())
                 .academicYear(command.academicYear())
                 .motherName(command.motherName())
                 .schoolEnrollment(command.schoolEnrollment())

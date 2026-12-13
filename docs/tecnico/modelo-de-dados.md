@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Diagrama entidade-relacionamento conforme as migrations `V001`–`V017`. Para convenções de SQL e como criar
+Diagrama entidade-relacionamento conforme as migrations `V001`–`V003`. Para convenções de SQL e como criar
 migrations, veja [`../banco-de-dados.md`](../banco-de-dados.md).
 
 > **Convenção geral:** todas as tabelas de negócio têm `date_created`, `date_updated` e `deleted_at`
@@ -19,6 +19,7 @@ erDiagram
     FAMILY_GROUP }o--o{ NATURAL_PERSON : "family_group_natural_person"
     FAMILY_GROUP }o--o| ADDRESS : "mora em"
     LEGAL_PERSON }o--o| ADDRESS : "sede"
+    LEGAL_PERSON }o--o| NATURAL_PERSON : "representante"
 
     USERS {
         uuid id PK
@@ -45,6 +46,7 @@ erDiagram
         string display_name
         enum registration_status "ACTIVE INAPT SUSPENDED DOWN"
         enum company_status "ACTIVE INACTIVE BLOCKED"
+        uuid representative_natural_person_id FK "opcional"
         string representative_name
     }
     FAMILY_GROUP {
@@ -64,16 +66,16 @@ erDiagram
 
 Pontos a notar:
 
-- **`users` e `natural_person` são separados** (V005). `User` é quem *acessa o sistema*; `NaturalPerson`
+- **`users` e `natural_person` são separados**. `User` é quem *acessa o sistema*; `NaturalPerson`
   é uma pessoa *cadastrada* (educando, responsável, educador). Hoje não há vínculo entre eles.
 - **Tokens guardam só o hash.** `refresh_tokens`, `password_reset_tokens` e `email_confirmation_tokens`
   armazenam `token_hash`; o valor em texto puro só existe no cookie/e-mail.
 - **Endereço é compartilhado** entre `legal_person` e `family_group` (relação 1–1 com cascade).
   Não existe endereço para `natural_person`.
-- **Local de trabalho** (V018): `natural_person.workplace_id` é uma referência opcional a `legal_person`, no mesmo
+- **Local de trabalho**: `natural_person.workplace_id` é uma referência opcional a `legal_person`, no mesmo
   padrão do `institution_id` do educando. A API valida que a pessoa jurídica existe ao gravar ou trocar o valor,
   e devolve `workplaceId` e `workplaceName`.
-- `family_group.friendly_id` vem da sequence `family_group_friendly_id_seq` (V011) com prefixo `FAM-`.
+- `family_group.friendly_id` vem da sequence `family_group_friendly_id_seq` (V002) com prefixo `FAM-`.
 
 ## Acadêmico
 
@@ -104,7 +106,7 @@ erDiagram
         uuid id PK
         uuid natural_person_id UK "1 educando por pessoa"
         enum status "ACTIVE DROPPED_OUT"
-        enum scholarship_condition "NONE FULL PARTIAL SOCIAL_ASSISTANCE"
+        int scholarship_percentage "0 a 100, opcional"
         int academic_year
         boolean interest_arts
         string mother_name
@@ -130,6 +132,7 @@ erDiagram
         int student_projections
         datetime start_date
         datetime end_date "start + duração"
+        int academic_year
         boolean active
         string note
     }
@@ -158,7 +161,7 @@ Pontos a notar:
 - **Unicidade:** um educando por pessoa física, um colaborador por pessoa física, um vínculo
   educando↔turma e colaborador↔turma. Os índices únicos são **parciais** (`WHERE deleted_at IS NULL`),
   então uma linha excluída libera a combinação para ser recriada. O mesmo vale para CPF e RG de pessoa física,
-  CNPJ de pessoa jurídica e e-mail de usuário (V019). E-mail de pessoa física **não** é único.
+  CNPJ de pessoa jurídica e e-mail de usuário (índices parciais `uq_*`). E-mail de pessoa física **não** é único.
 
 ## Estados do educando
 

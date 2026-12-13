@@ -33,7 +33,7 @@ Constantes em `UPPER_SNAKE_CASE`. Pacotes em minúsculas, sem separador.
 | Comentário              | `// O friendlyId é gerado pelo banco a partir da sequence` |
 | Mensagem de exceção     | `"Pessoa não encontrada com ID: " + id`                    |
 | `@DisplayName` de teste | `"Deve listar grupos familiares com paginação"`            |
-| Nome de migration       | `V012__add_phone_to_natural_person.sql`                    |
+| Nome de migration       | `V004__add_phone_to_natural_person.sql`                    |
 
 Comentário explica **por que**, não **o que**. A linha já diz o que faz; o comentário existe para o
 motivo que não está no código.

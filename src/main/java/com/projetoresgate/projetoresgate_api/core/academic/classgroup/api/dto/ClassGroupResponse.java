@@ -21,6 +21,7 @@ public record ClassGroupResponse(
         LocalDateTime startDate,
         LocalDateTime endDate,
         Integer durationInMonths,
+        Integer academicYear,
         String note,
         boolean active,
         LocalDateTime dateCreated
@@ -42,6 +43,7 @@ public record ClassGroupResponse(
                 entity.getStartDate(),
                 entity.getEndDate(),
                 resolveDurationInMonths(entity),
+                entity.getAcademicYear(),
                 entity.getNote(),
                 entity.isActiveOn(LocalDateTime.now()),
                 entity.getDateCreated()

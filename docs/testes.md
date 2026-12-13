@@ -141,7 +141,7 @@ class FamilyGroupServiceIntegrationTest extends PostgresIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        // A sequence vem da migration V011. Precisa ser reiniciada porque, no Postgres,
+        // A sequence vem da migration V002. Precisa ser reiniciada porque, no Postgres,
         // nextval não reverte com o rollback da transação de teste e vazaria entre os testes.
         entityManager.createNativeQuery("ALTER SEQUENCE family_group_friendly_id_seq RESTART WITH 1")
                 .executeUpdate();

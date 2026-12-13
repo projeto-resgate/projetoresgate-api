@@ -30,7 +30,9 @@ public class SoftDeleteNaturalPersonService implements SoftDeleteNaturalPersonUs
                 of(dependencies.getLearners(), "cadastro de educando", "cadastros de educando"),
                 of(dependencies.getResponsibilities(), "educando como responsável", "educandos como responsável"),
                 of(dependencies.getCollaborators(), "cadastro de colaborador", "cadastros de colaborador"),
-                of(dependencies.getFamilyGroups(), "grupo familiar", "grupos familiares"));
+                of(dependencies.getFamilyGroups(), "grupo familiar", "grupos familiares"),
+                of(dependencies.getRepresentedLegalPersons(), "pessoa jurídica como representante",
+                        "pessoas jurídicas como representante"));
 
         naturalPersonRepository.delete(person);
     }

@@ -13,6 +13,7 @@ import com.projetoresgate.projetoresgate_api.infrastructure.exception.Unauthoriz
 import com.projetoresgate.projetoresgate_api.infrastructure.security.UserDetailsImpl;
 import com.projetoresgate.projetoresgate_api.infrastructure.services.ICookieService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -166,6 +167,17 @@ public class UserController {
         cookieService.removeRefreshTokenCookie(httpResponse);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/me")
+    @Operation(summary = "Usuário logado", description = "Retorna os dados do usuário autenticado (para a tela de editar os próprios dados).")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Usuário encontrado"),
+            @ApiResponse(responseCode = "401", description = "Sem login", content = @Content)
+    })
+    public ResponseEntity<UserResponse> me(@AuthenticationPrincipal UserDetailsImpl userDetails) {
+        User user = findUserByIdUseCase.handle(new FindUserByIdQuery(userDetails.getUser().getId()));
+        return ResponseEntity.ok(UserResponse.fromEntity(user));
     }
 
     @GetMapping("/{id}")

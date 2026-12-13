@@ -65,6 +65,7 @@ public class UpdateClassGroupService implements UpdateClassGroupUseCase {
                 .studentProjections(command.studentProjections())
                 .startDate(command.startDate())
                 .durationInMonths(command.durationInMonths())
+                .academicYear(command.academicYear())
                 .note(command.note())
                 .active(isNull(command.active()) || command.active())
                 .schoolGradeList(loadSchoolGrades(isNull(command.schoolGradeIds()) ? List.of() : command.schoolGradeIds()));

@@ -31,7 +31,7 @@ Nome no formato `V{sequencial}__{descricao_em_snake_case}.sql`, com três dígit
 underscores:
 
 ```bash
-src/main/resources/db/migration/V012_add_xxx_to_yyy.sql
+src/main/resources/db/migration/V004__add_xxx_to_yyy.sql
 ```
 
 Exemplo de conteúdo:

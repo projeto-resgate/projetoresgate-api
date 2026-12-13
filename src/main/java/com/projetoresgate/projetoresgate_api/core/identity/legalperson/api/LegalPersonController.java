@@ -1,6 +1,7 @@
 package com.projetoresgate.projetoresgate_api.core.identity.legalperson.api;
 
 import com.projetoresgate.projetoresgate_api.core.identity.legalperson.api.dto.LegalPersonResponse;
+import com.projetoresgate.projetoresgate_api.core.identity.legalperson.api.dto.LegalPersonResponseAssembler;
 import com.projetoresgate.projetoresgate_api.core.identity.legalperson.api.dto.LegalPersonSummaryResponse;
 import com.projetoresgate.projetoresgate_api.core.identity.legalperson.domain.LegalPerson;
 import com.projetoresgate.projetoresgate_api.core.identity.legalperson.domain.enums.CompanyStatus;
@@ -43,19 +44,22 @@ public class LegalPersonController {
     private final FindLegalPersonByIdUseCase findByIdUseCase;
     private final FindAllLegalPersonsUseCase findAllUseCase;
     private final AutocompleteLegalPersonUseCase autocompleteUseCase;
+    private final LegalPersonResponseAssembler responseAssembler;
 
     public LegalPersonController(CreateLegalPersonUseCase createUseCase,
                                  UpdateLegalPersonUseCase updateUseCase,
                                  SoftDeleteLegalPersonUseCase softDeleteUseCase,
                                  FindLegalPersonByIdUseCase findByIdUseCase,
                                  FindAllLegalPersonsUseCase findAllUseCase,
-                                 AutocompleteLegalPersonUseCase autocompleteUseCase) {
+                                 AutocompleteLegalPersonUseCase autocompleteUseCase,
+                                 LegalPersonResponseAssembler responseAssembler) {
         this.createUseCase = createUseCase;
         this.updateUseCase = updateUseCase;
         this.softDeleteUseCase = softDeleteUseCase;
         this.findByIdUseCase = findByIdUseCase;
         this.findAllUseCase = findAllUseCase;
         this.autocompleteUseCase = autocompleteUseCase;
+        this.responseAssembler = responseAssembler;
     }
 
     @PostMapping
@@ -67,7 +71,7 @@ public class LegalPersonController {
     })
     public ResponseEntity<LegalPersonResponse> create(@RequestBody @Valid CreateLegalPersonCommand command) {
         LegalPerson person = createUseCase.handle(command);
-        return ResponseEntity.status(HttpStatus.CREATED).body(LegalPersonResponse.fromEntity(person));
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseAssembler.toResponse(person));
     }
 
     @PutMapping("/{id}")
@@ -80,7 +84,7 @@ public class LegalPersonController {
     })
     public ResponseEntity<LegalPersonResponse> update(@PathVariable UUID id, @RequestBody @Valid UpdateLegalPersonCommand command) {
         LegalPerson person = updateUseCase.handle(command.withId(id));
-        return ResponseEntity.ok(LegalPersonResponse.fromEntity(person));
+        return ResponseEntity.ok(responseAssembler.toResponse(person));
     }
 
     @DeleteMapping("/{id}")
@@ -113,7 +117,7 @@ public class LegalPersonController {
         Pageable pageable = PageRequest.of(page, size, Sort.by("corporateName").ascending());
         FindAllLegalPersonsQuery query = new FindAllLegalPersonsQuery(searchTerm, cnpj, corporateName, registrationStatus, companyStatus, pageable);
         Page<LegalPerson> pageResult = findAllUseCase.handle(query);
-        return ResponseEntity.ok(pageResult.map(LegalPersonResponse::fromEntity));
+        return ResponseEntity.ok(responseAssembler.toResponses(pageResult));
     }
 
     @GetMapping("/{id}")
@@ -126,7 +130,7 @@ public class LegalPersonController {
     public ResponseEntity<LegalPersonResponse> findById(@PathVariable UUID id) {
         FindLegalPersonByIdQuery query = new FindLegalPersonByIdQuery(id);
         LegalPerson person = findByIdUseCase.handle(query);
-        return ResponseEntity.ok(LegalPersonResponse.fromEntity(person));
+        return ResponseEntity.ok(responseAssembler.toResponse(person));
     }
 
     @GetMapping("/autocomplete")

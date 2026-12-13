@@ -77,7 +77,7 @@ class UpdateClassGroupServiceTest {
         when(repository.save(any(ClassGroup.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         service.handle(new UpdateClassGroupCommand(classGroup.getId(), null, null,
-                List.of(UUID.randomUUID()), 40, null, null, "observação", false));
+                List.of(UUID.randomUUID()), 40, null, null, "observação", false, 2026));
 
         assertEquals("Programa A - 1ª", classGroup.getTitle());
         verify(repository).save(classGroup);
@@ -97,7 +97,7 @@ class UpdateClassGroupServiceTest {
         when(repository.save(any(ClassGroup.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         service.handle(new UpdateClassGroupCommand(classGroup.getId(), null, null,
-                null, 50, null, null, null, null));
+                null, 50, null, null, null, null, 2026));
 
         assertEquals(PROGRAM_ID, classGroup.getProgramId());
         assertEquals(INSTITUTION_ID, classGroup.getInstitutionId());
@@ -114,7 +114,7 @@ class UpdateClassGroupServiceTest {
         when(programRepository.findByIdOrThrow(deletedProgramId)).thenThrow(new ResourceNotFoundException("excluído"));
 
         assertThrows(ResourceNotFoundException.class, () -> service.handle(new UpdateClassGroupCommand(
-                classGroup.getId(), deletedProgramId, null, null, null, null, null, null, null)));
+                classGroup.getId(), deletedProgramId, null, null, null, null, null, null, null, 2026)));
 
         verify(repository, never()).save(any());
         assertEquals(PROGRAM_ID, classGroup.getProgramId());
@@ -130,7 +130,7 @@ class UpdateClassGroupServiceTest {
         when(legalPersonRepository.findByIdOrThrow(deletedInstitutionId)).thenThrow(new ResourceNotFoundException("excluída"));
 
         assertThrows(ResourceNotFoundException.class, () -> service.handle(new UpdateClassGroupCommand(
-                classGroup.getId(), null, deletedInstitutionId, null, null, null, null, null, null)));
+                classGroup.getId(), null, deletedInstitutionId, null, null, null, null, null, null, 2026)));
 
         verify(repository, never()).save(any());
     }
@@ -145,7 +145,7 @@ class UpdateClassGroupServiceTest {
         when(schoolGradeRefRepository.findAllById(any())).thenReturn(List.of());
 
         assertThrows(InternalException.class, () -> service.handle(new UpdateClassGroupCommand(
-                classGroup.getId(), null, null, List.of(deletedGradeId), null, null, null, null, null)));
+                classGroup.getId(), null, null, List.of(deletedGradeId), null, null, null, null, null, 2026)));
 
         verify(repository, never()).save(any());
     }

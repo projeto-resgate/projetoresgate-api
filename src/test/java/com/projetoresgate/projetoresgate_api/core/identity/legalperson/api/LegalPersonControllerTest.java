@@ -1,6 +1,8 @@
 package com.projetoresgate.projetoresgate_api.core.identity.legalperson.api;
 
 import tools.jackson.databind.ObjectMapper;
+import com.projetoresgate.projetoresgate_api.core.identity.naturalperson.repository.NaturalPersonRepository;
+import com.projetoresgate.projetoresgate_api.core.identity.legalperson.api.dto.LegalPersonResponseAssembler;
 import com.projetoresgate.projetoresgate_api.config.security.WithMockCustomUser;
 import com.projetoresgate.projetoresgate_api.core.identity.address.usecase.command.AddressCommand;
 import com.projetoresgate.projetoresgate_api.core.identity.address.domain.Address;
@@ -44,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(LegalPersonController.class)
-@Import(SecurityConfigurations.class)
+@Import({SecurityConfigurations.class, LegalPersonResponseAssembler.class})
 @DisplayName("LegalPersonController - Test")
 class LegalPersonControllerTest {
 
@@ -53,6 +55,9 @@ class LegalPersonControllerTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @MockitoBean
+    private NaturalPersonRepository naturalPersonRepository;
 
     @MockitoBean
     private CreateLegalPersonUseCase createUseCase;

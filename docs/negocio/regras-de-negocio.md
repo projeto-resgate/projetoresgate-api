@@ -20,6 +20,8 @@ Status: ✅ funciona hoje · 🟡 parcial · ⬜ pedido, ainda não feito · ❓
 | RN-CAD-07 | Telefone, celular, e-mail, gênero e nascimento são coletados de **todas** as pessoas.                         | ✅ |
 | RN-CAD-08 | CPF, RG, CNPJ, CEP e telefones podem ser digitados **com ou sem pontos e traços**: o sistema guarda só os números (e as letras do RG). O RG pode ser o próprio CPF (nova carteira de identidade). | ✅ |
 | RN-CAD-09 | Duas pessoas **não podem ter o mesmo RG**, mesmo que digitado com pontuação diferente.                        | ✅ |
+| RN-CAD-10 | Ao informar o **CNPJ** de uma empresa, o sistema busca os dados do **cartão CNPJ** (razão social, nome fantasia, CNAE, situação e endereço) para conferir antes de salvar. | ✅ |
+| RN-CAD-11 | O **representante** de uma empresa pode ser uma **pessoa física já cadastrada** (os contatos acompanham o cadastro dela) ou só nome e contatos digitados. Pessoa que representa uma empresa não pode ser excluída. | ✅ |
 
 ## Famílias
 
@@ -43,12 +45,13 @@ Status: ✅ funciona hoje · 🟡 parcial · ⬜ pedido, ainda não feito · ❓
 | RN-ALU-03 | **Pais e responsáveis podem ser alunos** (há formações para eles).                                            | ✅ |
 | RN-ALU-04 | Um aluno **não pode ser responsável de si mesmo**, nem ter a mesma pessoa duas vezes como responsável.        | ✅ |
 | RN-ALU-05 | Cada responsável tem **parentesco** e **função** (comunicação e/ou financeiro).                               | ✅ |
-| RN-ALU-06 | O nome do **pai e da mãe** é registrado independente de serem responsáveis.                                   | 🟡 (só a mãe) |
-| RN-ALU-07 | O aluno informa **escola, série, matrícula escolar, ano letivo** e **condição de bolsa**.                     | ✅ |
-| RN-ALU-08 | Deve ser possível **diferenciar aluno bolsista de APE**.                                                      | ❓ |
+| RN-ALU-06 | ~~O nome do **pai e da mãe** é registrado independente de serem responsáveis.~~ **Revisto em 27/11/2026**: a ONG pediu para tirar o campo Mãe da tela do aluno (o valor já registrado é guardado). | — |
+| RN-ALU-07 | O aluno informa **escola, série, matrícula escolar, ano letivo** e o **percentual de bolsa** (0 a 100%, opcional). | ✅ |
+| RN-ALU-08 | Deve ser possível **diferenciar aluno bolsista de APE**. A bolsa virou percentual; falta a ONG confirmar o que é APE. | ❓ |
 | RN-ALU-09 | O ano letivo precisa ser um ano válido (entre 1900 e 2100).                                                   | ✅ |
 | RN-ALU-10 | O aluno guarda **documentos e termos assinados** (compromisso e autorização de imagem) no **drive interno**.   | ⬜ |
 | RN-ALU-11 | Registrar **escolaridade e renda (e sua origem)** de cada responsável.                                        | 🟡 (escolaridade sim; renda por responsável não) |
+| RN-ALU-12 | **Responsável é opcional**: aluno maior de idade pode não ter nenhum. | ✅ |
 
 ## Desligamento e retorno
 
@@ -57,11 +60,13 @@ Status: ✅ funciona hoje · 🟡 parcial · ⬜ pedido, ainda não feito · ❓
 | RN-DES-01 | O aluno está **ativo** ou **desistente**. Na lista de alunos, o ativo aparece como **cursando** (tem turma em andamento hoje) ou **sem turma** (ativo, mas sem turma em andamento hoje). | ✅ |
 | RN-DES-02 | Para registrar desistência, o **motivo é obrigatório**; a data é a informada (não pode ser futura) ou a de hoje. | ✅ |
 | RN-DES-03 | Não se pode registrar desistência de quem **já desistiu**, nem reativar quem **não está desistente**.         | ✅ |
-| RN-DES-04 | Cada desistência e retorno **fica registrado no histórico** do aluno, com motivo, data e hora do registro; a consulta traz o mais recente primeiro. | ✅ (a tela ainda precisa exibir) |
-| RN-DES-05 | Ao desistir, o aluno é **retirado de todas as turmas** em que estava (os vínculos ficam inativos).           | ✅ |
+| RN-DES-04 | Cada desistência e retorno **fica registrado no histórico** do aluno, com motivo, data e hora do registro; a consulta traz o mais recente primeiro. | ✅ |
+| RN-DES-05 | A desistência pela **lista de alunos** é **geral**: o aluno é **retirado de todas as turmas** em que estava (os vínculos ficam inativos), e a tela avisa isso antes de confirmar. | ✅ |
 | RN-DES-06 | Ao **voltar**, o aluno **não volta automaticamente** às turmas; a menos que a secretaria indique **uma turma** no momento do retorno, e então ele volta **só àquela turma**. | ✅ |
 | RN-DES-07 | Um aluno que **já está ativo** pode ser colocado em **outra turma** a qualquer momento, sem aviso de "aluno já ativo". | ✅ |
 | RN-DES-08 | O cadastro de um aluno **não é apagado**: ele só pode **desistir** e **voltar**. O histórico fica sempre guardado.   | ✅ |
+| RN-DES-09 | Pela **tela da turma**, a desistência vale **só para aquela turma** (com motivo e data): o aluno continua ativo no cadastro e nas outras turmas. | ✅ |
+| RN-DES-10 | Reativar pela **tela da turma**: se o aluno tinha desistido de tudo, volta o cadastro **e** aquela turma; se o cadastro já estava ativo, volta **só** aquela turma. | ✅ |
 
 ## Formações (turmas)
 
@@ -77,6 +82,7 @@ Status: ✅ funciona hoje · 🟡 parcial · ⬜ pedido, ainda não feito · ❓
 | RN-FOR-08 | O aluno informa **seus períodos disponíveis** e a equipe o aloca numa formação compatível.                    | ⬜ |
 | RN-FOR-09 | Uma formação pode ter **várias equipes**; o aluno é alocado em **uma** delas.                                 | ❓ |
 | RN-FOR-10 | O sistema **não impede** matricular alunos além da previsão, nem horários sobrepostos (a previsão é estimativa).| ✅ (comportamento atual) |
+| RN-FOR-11 | Toda formação tem **ano letivo** (obrigatório), exibido e filtrável na lista de formações. | ✅ |
 
 ## Presença
 

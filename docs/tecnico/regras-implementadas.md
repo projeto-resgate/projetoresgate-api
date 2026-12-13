@@ -21,16 +21,16 @@ Prefixos: `USR` usuário · `PES` pessoa física · `EMP` pessoa jurídica · `F
 | ID         | Regra                                                                                   | HTTP | Onde                               |
 |------------|-----------------------------------------------------------------------------------------|------|------------------------------------|
 | RN-GER-01  | Dados com máscara são gravados **só com o valor**: ao criar e editar, a API aceita com ou sem máscara e remove `.`, `-`, `/`, `(`, `)` e espaços de CPF, RG (também em maiúsculas), CNPJ, CNAE, CEP, telefone e celular (inclusive do representante). Letras não são removidas, então valor inválido continua sendo recusado. A **exibição com máscara é do front** | — | `MaskUtils`, comandos e `validate()` das entidades |
-| RN-GER-02  | A migration V020 limpou os valores já gravados; CPF/RG cuja limpeza criaria duplicidade com outro registro ativo foram mantidos como estavam | — | `V020__Remove_masks_from_stored_values.sql` |
+| ~~RN-GER-02~~ | ~~Migration que limpava máscaras de valores já gravados~~ (sem efeito: o histórico de migrations foi consolidado antes da produção, e todo valor já é gravado sem máscara pela RN-GER-01) | — | — |
 | RN-GER-03  | Buscas, filtros e autocompletes **não tratam máscara**: o termo é comparado como foi enviado. Como os valores são gravados limpos, o front deve enviar CPF, RG, CNPJ, CEP e telefones **sem máscara** ao buscar | — | Serviços de listagem e autocomplete |
-| RN-GER-05  | **Não se exclui o que está em uso.** `DELETE` de programa, série escolar, pessoa jurídica, pessoa física, grupo familiar, colaborador e turma é recusado se ainda houver dependentes **ativos**, com a lista do que impede: *"Não é possível excluir o programa porque existem vínculos com: 2 turmas. Remova os vínculos antes de excluir."*. Dependentes já excluídos não contam. Ver [Exclusão](#exclusão-e-cascatas) | 409 | `DeletionGuard` e `countDependencies`/`count*` dos repositórios |
+| RN-GER-05  | **Não se exclui o que está em uso.** `DELETE` de programa, série escolar, pessoa jurídica, pessoa física (inclusive se for **representante** de pessoa jurídica), grupo familiar, colaborador e turma é recusado se ainda houver dependentes **ativos**, com a lista do que impede: *"Não é possível excluir o programa porque existem vínculos com: 2 turmas. Remova os vínculos antes de excluir."*. Dependentes já excluídos não contam. Ver [Exclusão](#exclusão-e-cascatas) | 409 | `DeletionGuard` e `countDependencies`/`count*` dos repositórios |
 | RN-GER-04  | **PUT recebe o mesmo corpo do POST e se comporta igual**: substitui o registro inteiro. Campo obrigatório no POST é obrigatório no PUT (400); campo opcional ausente fica **nulo**; lista ausente vale como **lista vazia**; `active` ausente vale o padrão da criação (`true`). Exceções: `PUT /user` não altera e-mail e só troca a senha quando `password` (com `currentPassword`) é enviado; o vínculo de educador com a turma não troca o colaborador | 400 | Comandos `Update*Command` e serviços de edição |
 
 ## Usuário e acesso
 
 | ID         | Regra                                                                                   | HTTP | Onde                               |
 |------------|-----------------------------------------------------------------------------------------|------|------------------------------------|
-| RN-USR-01  | E-mail do usuário é único entre usuários ativos, **sem diferenciar maiúsculas**; é gravado sem espaços nas pontas e em minúsculas (V021 converteu os existentes), e login e "esqueci a senha" também não diferenciam maiúsculas. O e-mail de um usuário excluído pode ser reutilizado | 400  | `User`, `CreateUserService`, `UserRepository.findByEmailIgnoreCase` |
+| RN-USR-01  | E-mail do usuário é único entre usuários ativos, **sem diferenciar maiúsculas**; é gravado sem espaços nas pontas e em minúsculas, e login e "esqueci a senha" também não diferenciam maiúsculas. O e-mail de um usuário excluído pode ser reutilizado | 400  | `User`, `CreateUserService`, `UserRepository.findByEmailIgnoreCase` |
 | RN-USR-02  | E-mail e nome do usuário são obrigatórios                                               | 400  | `User.validate`                    |
 | RN-USR-03  | Todo usuário criado nasce com o papel `ADMIN`                                           | —    | `User` (construtor)                |
 | RN-USR-04  | Login com e-mail inexistente ou senha errada devolve a **mesma** resposta               | 401  | `AuthenticateUserService`          |
@@ -50,7 +50,7 @@ Prefixos: `USR` usuário · `PES` pessoa física · `EMP` pessoa jurídica · `F
 
 | ID         | Regra                                                                                   | HTTP | Onde                               |
 |------------|-----------------------------------------------------------------------------------------|------|------------------------------------|
-| RN-PES-01  | Nome é obrigatório; **e-mail é opcional** (em branco é gravado como nulo, V022)      | 400  | `NaturalPerson.validate`           |
+| RN-PES-01  | Nome é obrigatório; **e-mail é opcional** (em branco é gravado como nulo)      | 400  | `NaturalPerson.validate`           |
 | RN-PES-02  | CPF, quando informado, é válido (`@CPF`), ≤ 11 caracteres e **único** entre ativos      | 400  | `Create/UpdateNaturalPersonService`|
 | RN-PES-03  | RG ≤ 20 caracteres; telefone e celular ≤ 20 caracteres                                  | 400  | `NaturalPerson.validate`           |
 | RN-PES-04  | Data de nascimento **não pode estar no futuro**                                         | 400  | `NaturalPerson.validate`           |
@@ -74,6 +74,7 @@ Prefixos: `USR` usuário · `PES` pessoa física · `EMP` pessoa jurídica · `F
 | RN-EMP-03  | Status de registro (`ACTIVE/INAPT/SUSPENDED/DOWN`) e da empresa (`ACTIVE/INACTIVE/BLOCKED`) obrigatórios | 400 | `LegalPerson.validate` |
 | RN-EMP-04  | **Endereço é obrigatório**                                                              | 400  | `LegalPerson.validate`             |
 | RN-EMP-05  | Representante é opcional; se informado, **nome é obrigatório** (≤ 255)                  | 400  | `Representative.validate`          |
+| RN-EMP-06  | O representante pode ser uma **pessoa física cadastrada** (`representative.naturalPersonId`): guarda só o vínculo e as respostas trazem nome e contatos **atuais** da pessoa. A pessoa precisa existir; sem `naturalPersonId`, vale a RN-EMP-05 | 404 | `Representative`, `Create/UpdateLegalPersonService`, `LegalPersonResponseAssembler` |
 | RN-EMP-06  | CNAE principal ≤ 20 caracteres                                                          | 400  | `LegalPerson.validate`             |
 | RN-EMP-07  | Nome exibido (autocomplete, turmas, educandos, colaboradores, local de trabalho): nome de exibição; se vazio, nome fantasia; se vazio, razão social | — | `LegalPerson.getName` |
 
@@ -140,10 +141,12 @@ Prefixos: `USR` usuário · `PES` pessoa física · `EMP` pessoa jurídica · `F
 | RN-LRN-09  | Desistir exige **motivo**; data padrão = hoje                                           | 400  | `DropoutLearnerCommand`, `LearnerStatusHistory` |
 | RN-LRN-10  | Desistir de quem já desistiu                                                            | 409  | `Learner.dropOut`                  |
 | RN-LRN-11  | Reativar quem não está desistente                                                       | 409  | `Learner.reactivate`               |
-| RN-LRN-12  | Desistir **desativa todos os vínculos** do educando com turmas                          | —    | `DropoutLearnerService`            |
+| RN-LRN-12  | Desistir (desistência geral, `POST /learner/{id}/dropout`) **desativa todos os vínculos** do educando com turmas. Para sair de uma turma só, ver RN-TUR-16 | —    | `DropoutLearnerService`            |
 | RN-LRN-13  | Reativar **sem** `classGroupId` não reativa vínculos; **com** `classGroupId` cria/ativa só o vínculo daquela turma | — | `ReactivateLearnerService` |
 | RN-LRN-14  | Toda desistência/reativação grava histórico (`LearnerStatusHistory`)                    | —    | `Learner`                          |
 | RN-LRN-15  | Papéis `LEARNER`/`RESPONSIBLE` da pessoa são mantidos automaticamente                   | —    | `LearnerRoleSynchronizer`          |
+| RN-LRN-16  | Bolsa é um **percentual inteiro de 0 a 100** (`scholarshipPercentage`), opcional. Substitui a antiga condição de bolsa (enum): na migração `NONE` virou 0, `FULL` virou 100 e `PARTIAL`/`SOCIAL_ASSISTANCE` ficaram vazios | 400 | `Create/UpdateLearnerCommand`, `Learner.validate` |
+| RN-LRN-17  | Responsáveis são **opcionais**: educando maior de idade pode não ter nenhum               | —    | `Learner`                          |
 | RN-LRN-16  | `RESPONSIBLE` só é revogado quando a pessoa deixa de responder por **qualquer** educando | —   | `LearnerRoleSynchronizer`          |
 | RN-LRN-17  | Educando ativo reativado **com turma** só ativa o vínculo: sem erro e sem novo histórico | —   | `ReactivateLearnerService`         |
 | RN-LRN-18  | Não existe exclusão de educando (`DELETE /learner/{id}` foi removido)                   | —    | `LearnerController`                |
@@ -181,6 +184,9 @@ Prefixos: `USR` usuário · `PES` pessoa física · `EMP` pessoa jurídica · `F
 | ~~RN-TUR-12~~ | ~~Editar turma: campos `null` preservam o valor atual~~ (substituída pela RN-GER-04) | — | — |
 | RN-TUR-13  | Educando com situação de **desistência** não pode ser vinculado a turma (nem ter um vínculo antigo reativado): reative o educando antes, o que já pode vincular à turma (`POST /learner/{id}/reactivate` com `classGroupId`). O autocomplete de educandos já não os mostra | 409  | `Learner.ensureCanJoinClassGroup`, `LearnerRepository.autocomplete`, `CreateClassLearnerService`, `ActivateClassLearnerLinkService` |
 | RN-TUR-14  | Turma **ativa = a data de hoje está entre o início e o término** (inclusive). O `active` das respostas e o filtro `?active=` são calculados; é a mesma regra que deixa o educando como matriculado | —    | `ClassGroup.isActiveOn`, `ClassGroupRepository.findRows` |
+| RN-TUR-15  | **Ano letivo** da turma é obrigatório (1900–2100); aparece na lista e filtra por `?academicYear=`. Turmas criadas antes receberam o ano da data de início | 400 | `Create/UpdateClassGroupCommand`, `ClassGroup.validate` |
+| RN-TUR-16  | **Desistência na turma** (`POST /class-group/{id}/learner/{vinculo}/dropout`) desativa **só aquele vínculo**, com motivo obrigatório e data (padrão hoje, nunca no futuro). O cadastro do educando e as outras turmas não mudam. Já desativado na turma | 400 / 409 | `ClassLearner.dropOut`, `DropoutClassLearnerService` |
+| RN-TUR-17  | **Reativar na turma** (`.../reactivate`): se o educando está desistente no geral, reativa o cadastro **e** o vínculo desta turma; se o cadastro já está ativo, reativa só o vínculo. Apaga motivo e data da desistência na turma. Já ativo na turma | 409 | `ReactivateClassLearnerService`, `ClassLearner.activate` |
 
 ## Exclusão e cascatas
 
@@ -219,7 +225,7 @@ leitura usa os métodos normais (`findById`, `findAllById`), que respeitam o `@S
 das entidades. Criar ou trocar um vínculo para um registro excluído responde **404**, como para um id inexistente.
 Autocompletes e seletores também não mostram excluídos.
 
-CPF, RG, CNPJ e e-mail de usuário são únicos **só entre registros ativos** (índices parciais, V019): é possível
+CPF, RG, CNPJ e e-mail de usuário são únicos **só entre registros ativos** (índices parciais `uq_*`): é possível
 recadastrar o documento de um registro excluído.
 
 Testes: `DeletionDependenciesIntegrationTest`, `DeletedParentPolicyIntegrationTest` e `DeletionConsistencyIntegrationTest`
